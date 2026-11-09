@@ -10,6 +10,7 @@ import com.topstep.wearkit.sample.MyApplication
 import com.topstep.wearkit.sample.R
 import com.topstep.wearkit.sample.data.UserManager
 import com.topstep.wearkit.sample.databinding.ActivitySanagDemoBinding
+import com.topstep.wearkit.sample.ui.discovery.ScannerHelper
 import com.topstep.wearkit.sample.utils.permission.PermissionHelper
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.launch
@@ -108,6 +109,7 @@ internal class SanagDeviceFeature(
                 authMode = WKAuthMode.AUTO,
                 authCode = null,
                 userId = user.id.toString(),
+                scanRecord = ScannerHelper.getScanRecordCache(device.address),
             )
         }
     }

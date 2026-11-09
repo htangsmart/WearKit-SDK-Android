@@ -9,8 +9,8 @@ import com.topstep.wearkit.apis.WKWearKit
 import com.topstep.wearkit.prototb.apis.PbSDK
 import com.topstep.wearkit.sample.data.PreferencesStorage
 import com.topstep.wearkit.sample.location.SampleLocationProvider
-import com.topstep.wearkit.sample.ui.music.MyMediaController
 import com.topstep.wearkit.sample.ui.ai.SpeechAiManager
+import com.topstep.wearkit.sample.ui.music.MyMediaController
 import com.topstep.wearkit.sample.utils.log.AppLogger
 import com.topstep.wearkit.sample.utils.log.MyCrashHandler
 
