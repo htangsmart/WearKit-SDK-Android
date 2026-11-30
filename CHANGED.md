@@ -1,3 +1,22 @@
+# v3.0.3.1
+
+2026-11-30
+
+1. ADD: `WKConnector.connect` takes optional `scanRecord`. `WKScanResult.scanRecordBytes` plus `WKScanRecord.parse` / `WKScanRecord.mock` expose company id, device type, product type, and `WKTransportType` (BLE / SPP). The overload without `scanRecord` passes `WKScanRecord.EMPTY` and stays on BLE. `null` lets core resolve cache, store, then a short scan when the adapter `needsScanRecord()` is true.(sdk-core / sdk-abmate-adapter / sdk-prototb-adapter)
+2. ADD: Sync type `WKSyncData.Type.GAME` (`WKGameRecord`, `toGame`).(sdk-fitcloud-adapter / sdk-prototb-adapter / sdk-core)
+3. ADD: `WKHeartRateAbility.Compat.getHRVDays()` returns the device HRV baseline days (default 14). FitCloud reads ability limit `0x32`.(sdk-fitcloud)
+4. ADD: 579X custom dial time-component templates (`FcDialModule` / `FcDialPack`).(sdk-apis)
+5. ADD: FitCloud opens a BLE socket-forward channel after connect so the device can proxy TCP/DNS over GATT. No new app API.(sdk-fitcloud)
+6. CHANGE: `WKProductType` is now a form factor (`UNKNOWN` plus `0x01`–`0x0D`: band, ring, watch, glass, earphone, and so on). Removed `FIT_CLOUD_WATCH`, `AB_MATE_GLASS`, and the other vendor constants, and removed `parseFromCompanyId`. Use `WKScanRecord.parse` and persist `id`, not `ordinal`.(sdk-apis)
+7. CHANGE: DataShare database is now v7, with migrations 5→6 (`ScanRecordEntity`) and 6→7 (`GameRecordEntity`).(sdk-core)
+8. CHANGE: ProtoTb activity sync reads 30-minute slots. `WKSyncTimeProvider` watermark contract is clarified.(sdk-prototb-adapter)
+9. CHANGE: Remove unused AbMate speaker-protocol commands and `ABMateManager` (infrared / SK bind). Those stay in the earphone SDK, not this package.(sdk-abmate-adapter)
+10. FIX: HSD per-color custom dial templates no longer fail to generate when the color-to-template match is loose.(sdk-apis)
+11. FIX: A truncated FitCloud dial-space `0x02/0x53` component list no longer drops the whole space result.(sdk-fitcloud)
+12. FIX: FitCloud offline log pull includes 579X.(sdk-fitcloud-adapter)
+13. FIX: AbMate Jieli OTA ignores a duplicate `PRE_CONNECTING` so an in-progress transfer is not aborted as a disconnect.(sdk-abmate-adapter)
+14. FIX: AbMate Bluetrum OTA accepts the `.fot` firmware suffix.(sdk-abmate-adapter)
+
 # v3.0.2.9
 
 2026-11-13

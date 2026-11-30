@@ -2,7 +2,7 @@
 
 > GitHub: https://github.com/htangsmart/WearKit-SDK-Android/
 >
-> Version: public release in `CHANGED.md` **3.0.2.9**
+> Version: public release in `CHANGED.md` **3.0.3.1**
 
 ---
 
@@ -56,7 +56,7 @@ Pin a single WearKit version. Declare `sdk-core` and the adapters you **actually
 
 ```kotlin
 dependencies {
-    val wearkitVersion = "3.0.2.9"
+    val wearkitVersion = "3.0.3.1"
 
     // ========== Core ==========
     ///////////// Required ///////////
@@ -102,15 +102,15 @@ dependencies {
 
 ### 2.2 Local AAR setup
 
-Use this only when [Maven setup](#2-1-maven) is inconvenient. AARs have no POM, so WearKit files and third-party libraries must be declared by hand. Put `sdk-*-v3.0.2.9.aar` under `libs/`, and extension packages under `libs/ext/` (filenames match `WearKit-SDK-Android/libs/`). Ext packages keep **their own** version numbers — do not force `3.0.2.9`. The sample below lists required items per family (expanded); delete unused families entirely. AARs that overlap across families can stay as-is; no need to deduplicate by hand.
+Use this only when [Maven setup](#2-1-maven) is inconvenient. AARs have no POM, so WearKit files and third-party libraries must be declared by hand. Put `sdk-*-v3.0.3.1.aar` under `libs/`, and extension packages under `libs/ext/` (filenames match `WearKit-SDK-Android/libs/`). Ext packages keep **their own** version numbers — do not force `3.0.3.1`. The sample below lists required items per family (expanded); delete unused families entirely. AARs that overlap across families can stay as-is; no need to deduplicate by hand.
 
 ```kotlin
 dependencies {
     // ========== Core ==========
     ///////////// Required ///////////
-    implementation(files("libs/sdk-base-v3.0.2.9.aar"))
-    implementation(files("libs/sdk-apis-v3.0.2.9.aar"))
-    implementation(files("libs/sdk-core-v3.0.2.9.aar"))
+    implementation(files("libs/sdk-base-v3.0.3.1.aar"))
+    implementation(files("libs/sdk-apis-v3.0.3.1.aar"))
+    implementation(files("libs/sdk-core-v3.0.3.1.aar"))
     implementation(platform("org.jetbrains.kotlin:kotlin-bom:1.8.22"))
     implementation("androidx.core:core-ktx:1.9.0")
     implementation("androidx.annotation:annotation:1.5.0")
@@ -128,8 +128,8 @@ dependencies {
 
     // ========== FitCloud (WKDeviceType.FIT_CLOUD) ==========
     ///////////// Required ///////////
-    implementation(files("libs/sdk-fitcloud-v3.0.2.9.aar"))
-    implementation(files("libs/sdk-fitcloud-adapter-v3.0.2.9.aar"))
+    implementation(files("libs/sdk-fitcloud-v3.0.3.1.aar"))
+    implementation(files("libs/sdk-fitcloud-adapter-v3.0.3.1.aar"))
     implementation(files("libs/ext/sdk-realtek-dfu-v1.0.5.aar"))
     implementation("androidx.palette:palette-ktx:1.0.0")
     implementation("org.apache.commons:commons-compress:1.24.0")
@@ -158,24 +158,24 @@ dependencies {
 
     // ========== FlyWear (WKDeviceType.FLY_WEAR) ==========
     ///////////// Required ///////////
-    implementation(files("libs/sdk-flywear-v3.0.2.9.aar"))
-    implementation(files("libs/sdk-flywear-adapter-v3.0.2.9.aar"))
+    implementation(files("libs/sdk-flywear-v3.0.3.1.aar"))
+    implementation(files("libs/sdk-flywear-adapter-v3.0.3.1.aar"))
     implementation(files("libs/ext/sdk-persimwear-v1.0.5.aar"))
     implementation("com.belerweb:pinyin4j:2.5.0")
 
     // ========== ShenJu (WKDeviceType.SHEN_JU) ==========
     ///////////// Required ///////////
-    implementation(files("libs/sdk-shenju-base-v3.0.2.9.aar"))
-    implementation(files("libs/sdk-shenju-core-v3.0.2.9.aar"))
-    implementation(files("libs/sdk-shenju-opencv-v3.0.2.9.aar"))
-    implementation(files("libs/sdk-shenju-adapter-v3.0.2.9.aar"))
+    implementation(files("libs/sdk-shenju-base-v3.0.3.1.aar"))
+    implementation(files("libs/sdk-shenju-core-v3.0.3.1.aar"))
+    implementation(files("libs/sdk-shenju-opencv-v3.0.3.1.aar"))
+    implementation(files("libs/sdk-shenju-adapter-v3.0.3.1.aar"))
     implementation("com.google.code.gson:gson:2.10.1")
 
     // ========== ProtoTb (WKDeviceType.PROTO_TB) ==========
     ///////////// Required ///////////
-    implementation(files("libs/sdk-prototb-adapter-v3.0.2.9.aar"))
-    implementation(files("libs/sdk-fitcloud-v3.0.2.9.aar"))
-    implementation(files("libs/sdk-shenju-opencv-v3.0.2.9.aar"))
+    implementation(files("libs/sdk-prototb-adapter-v3.0.3.1.aar"))
+    implementation(files("libs/sdk-fitcloud-v3.0.3.1.aar"))
+    implementation(files("libs/sdk-shenju-opencv-v3.0.3.1.aar"))
     implementation("com.google.protobuf:protobuf-javalite:4.33.1")
     implementation("com.belerweb:pinyin4j:2.5.0")
     implementation("org.apache.commons:commons-compress:1.24.0")
@@ -187,7 +187,7 @@ dependencies {
 
     // ========== AbMate (WKDeviceType.AB_MATE) ==========
     ///////////// Required ///////////
-    implementation(files("libs/sdk-abmate-adapter-v3.0.2.9.aar"))
+    implementation(files("libs/sdk-abmate-adapter-v3.0.3.1.aar"))
     implementation("com.google.code.gson:gson:2.13.2")
     implementation("org.nanohttpd:nanohttpd:2.3.1")
     implementation("androidx.lifecycle:lifecycle-process:2.5.1")

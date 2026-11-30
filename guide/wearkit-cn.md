@@ -2,7 +2,7 @@
 
 > GitHub：https://github.com/htangsmart/WearKit-SDK-Android/
 >
-> 版本：`CHANGED.md` 公开版 **3.0.2.9**
+> 版本：`CHANGED.md` 公开版 **3.0.3.1**
 
 ---
 
@@ -56,7 +56,7 @@ dependencyResolutionManagement {
 
 ```kotlin
 dependencies {
-    val wearkitVersion = "3.0.2.9"
+    val wearkitVersion = "3.0.3.1"
 
     // ========== 核心 ==========
     ///////////// 必须 ///////////
@@ -102,15 +102,15 @@ dependencies {
 
 ### 2.2 本地 AAR 接入
 
-仅在不方便使用 [Maven 接入](#2-1-maven) 时使用。AAR 无 POM，WearKit 文件与第三方库都要手写。把 `sdk-*-v3.0.2.9.aar` 放到 `libs/`，扩展包放到 `libs/ext/`（文件名与 `WearKit-SDK-Android/libs/` 一致）。ext 包用**自己的**版本号，不要套用 `3.0.2.9`。下面示例列出各家族必须项（已展开）；不用的家族整段删除。与其他家族重复的 AAR 可原样保留，无需手工去重。
+仅在不方便使用 [Maven 接入](#2-1-maven) 时使用。AAR 无 POM，WearKit 文件与第三方库都要手写。把 `sdk-*-v3.0.3.1.aar` 放到 `libs/`，扩展包放到 `libs/ext/`（文件名与 `WearKit-SDK-Android/libs/` 一致）。ext 包用**自己的**版本号，不要套用 `3.0.3.1`。下面示例列出各家族必须项（已展开）；不用的家族整段删除。与其他家族重复的 AAR 可原样保留，无需手工去重。
 
 ```kotlin
 dependencies {
     // ========== 核心 ==========
     ///////////// 必须 ///////////
-    implementation(files("libs/sdk-base-v3.0.2.9.aar"))
-    implementation(files("libs/sdk-apis-v3.0.2.9.aar"))
-    implementation(files("libs/sdk-core-v3.0.2.9.aar"))
+    implementation(files("libs/sdk-base-v3.0.3.1.aar"))
+    implementation(files("libs/sdk-apis-v3.0.3.1.aar"))
+    implementation(files("libs/sdk-core-v3.0.3.1.aar"))
     implementation(platform("org.jetbrains.kotlin:kotlin-bom:1.8.22"))
     implementation("androidx.core:core-ktx:1.9.0")
     implementation("androidx.annotation:annotation:1.5.0")
@@ -128,8 +128,8 @@ dependencies {
 
     // ========== FitCloud（WKDeviceType.FIT_CLOUD）==========
     ///////////// 必须 ///////////
-    implementation(files("libs/sdk-fitcloud-v3.0.2.9.aar"))
-    implementation(files("libs/sdk-fitcloud-adapter-v3.0.2.9.aar"))
+    implementation(files("libs/sdk-fitcloud-v3.0.3.1.aar"))
+    implementation(files("libs/sdk-fitcloud-adapter-v3.0.3.1.aar"))
     implementation(files("libs/ext/sdk-realtek-dfu-v1.0.5.aar"))
     implementation("androidx.palette:palette-ktx:1.0.0")
     implementation("org.apache.commons:commons-compress:1.24.0")
@@ -158,24 +158,24 @@ dependencies {
 
     // ========== FlyWear（WKDeviceType.FLY_WEAR）==========
     ///////////// 必须 ///////////
-    implementation(files("libs/sdk-flywear-v3.0.2.9.aar"))
-    implementation(files("libs/sdk-flywear-adapter-v3.0.2.9.aar"))
+    implementation(files("libs/sdk-flywear-v3.0.3.1.aar"))
+    implementation(files("libs/sdk-flywear-adapter-v3.0.3.1.aar"))
     implementation(files("libs/ext/sdk-persimwear-v1.0.5.aar"))
     implementation("com.belerweb:pinyin4j:2.5.0")
 
     // ========== ShenJu（WKDeviceType.SHEN_JU）==========
     ///////////// 必须 ///////////
-    implementation(files("libs/sdk-shenju-base-v3.0.2.9.aar"))
-    implementation(files("libs/sdk-shenju-core-v3.0.2.9.aar"))
-    implementation(files("libs/sdk-shenju-opencv-v3.0.2.9.aar"))
-    implementation(files("libs/sdk-shenju-adapter-v3.0.2.9.aar"))
+    implementation(files("libs/sdk-shenju-base-v3.0.3.1.aar"))
+    implementation(files("libs/sdk-shenju-core-v3.0.3.1.aar"))
+    implementation(files("libs/sdk-shenju-opencv-v3.0.3.1.aar"))
+    implementation(files("libs/sdk-shenju-adapter-v3.0.3.1.aar"))
     implementation("com.google.code.gson:gson:2.10.1")
 
     // ========== ProtoTb（WKDeviceType.PROTO_TB）==========
     ///////////// 必须 ///////////
-    implementation(files("libs/sdk-prototb-adapter-v3.0.2.9.aar"))
-    implementation(files("libs/sdk-fitcloud-v3.0.2.9.aar"))
-    implementation(files("libs/sdk-shenju-opencv-v3.0.2.9.aar"))
+    implementation(files("libs/sdk-prototb-adapter-v3.0.3.1.aar"))
+    implementation(files("libs/sdk-fitcloud-v3.0.3.1.aar"))
+    implementation(files("libs/sdk-shenju-opencv-v3.0.3.1.aar"))
     implementation("com.google.protobuf:protobuf-javalite:4.33.1")
     implementation("com.belerweb:pinyin4j:2.5.0")
     implementation("org.apache.commons:commons-compress:1.24.0")
@@ -187,7 +187,7 @@ dependencies {
 
     // ========== AbMate（WKDeviceType.AB_MATE）==========
     ///////////// 必须 ///////////
-    implementation(files("libs/sdk-abmate-adapter-v3.0.2.9.aar"))
+    implementation(files("libs/sdk-abmate-adapter-v3.0.3.1.aar"))
     implementation("com.google.code.gson:gson:2.13.2")
     implementation("org.nanohttpd:nanohttpd:2.3.1")
     implementation("androidx.lifecycle:lifecycle-process:2.5.1")
