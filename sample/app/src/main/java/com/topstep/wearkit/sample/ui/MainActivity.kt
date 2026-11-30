@@ -54,13 +54,14 @@ class MainActivity : BaseActivity() {
         }
         updateBtnConnectionMethodText()
         viewBind.btnConnectionMethod.setOnClickListener {
-            val method = !getConnectionMethod()
-            setConnectionMethod(method)
-            if (method) {
-                toast(getString(R.string.main_switch_done, "BLE"))
-            } else {
-                toast(getString(R.string.main_switch_done, "SPP"))
+            // Cycle: default(null) -> BLE(true) -> SPP(false) -> default
+            val method = when (getConnectionMethod()) {
+                null -> true
+                true -> false
+                false -> null
             }
+            setConnectionMethod(method)
+            toast(getString(R.string.main_switch_done, connectionMethodLabel(method)))
             updateBtnConnectionMethodText()
         }
 
@@ -117,8 +118,17 @@ class MainActivity : BaseActivity() {
         PbSDK.CONNECT_SKIP_AUTH = skip
     }
 
+    private fun connectionMethodLabel(method: Boolean?): String {
+        return when (method) {
+            true -> "BLE"
+            false -> "SPP"
+            null -> getString(R.string.main_connection_default)
+        }
+    }
+
     private fun updateBtnConnectionMethodText() {
-        viewBind.btnConnectionMethod.text = getString(R.string.main_switch_method, if (getConnectionMethod()) "BLE" else "SPP")
+        viewBind.btnConnectionMethod.text =
+            getString(R.string.main_switch_method, connectionMethodLabel(getConnectionMethod()))
     }
 
     override fun onResume() {

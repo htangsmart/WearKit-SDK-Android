@@ -135,6 +135,10 @@ class ScannerHelper(
                     listener?.onScanStop()
                 }
                 .subscribe({
+                    val bytes = it.scanRecordBytes
+                    if (bytes != null) {
+                        cache.put(it.device.address.uppercase(), bytes)
+                    }
                     listener?.onScanResult(it)
                 }, {
                     //Analysis error
@@ -242,5 +246,16 @@ class ScannerHelper(
         private const val STATE_NO_PERMISSION = 0
         private const val STATE_BT_DISABLED = 1
         private const val STATE_READY = 2
+
+        private val cache = object : LinkedHashMap<String, ByteArray>(16, 0.75f, true) {
+            override fun removeEldestEntry(eldest: MutableMap.MutableEntry<String, ByteArray>): Boolean {
+                return size > 256
+            }
+        }
+
+        fun getScanRecordCache(address: String): ByteArray? {
+            return cache.get(address.uppercase())
+        }
+
     }
 }

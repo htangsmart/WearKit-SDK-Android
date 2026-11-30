@@ -25,6 +25,8 @@ import com.topstep.wearkit.sample.ui.dial.style.DialBaseCustomActivity
 import com.topstep.wearkit.sample.ui.dial.style.DialDanMuCustomActivity
 import com.topstep.wearkit.sample.ui.dial.style.DialMultCustomActivity
 import com.topstep.wearkit.sample.ui.dial.style.DialVideoCustomActivity
+import com.topstep.wearkit.sample.ui.discovery.ScannerHelper
+import com.topstep.wearkit.sample.ui.game.GamePushActivity
 import com.topstep.wearkit.sample.ui.measure.MeasureActivity
 import com.topstep.wearkit.sample.ui.music.MediaControlActivity
 import com.topstep.wearkit.sample.ui.music.MusicActivity
@@ -33,7 +35,6 @@ import com.topstep.wearkit.sample.ui.others.OthersActivity
 import com.topstep.wearkit.sample.ui.raw.RawFcSdkActivity
 import com.topstep.wearkit.sample.ui.special.BusinessCardActivity
 import com.topstep.wearkit.sample.ui.special.PaymentCodeActivity
-import com.topstep.wearkit.sample.ui.game.GamePushActivity
 import com.topstep.wearkit.sample.ui.sport.SportPushActivity
 import com.topstep.wearkit.sample.ui.sync.SyncDataActivity
 import com.topstep.wearkit.sample.utils.launchRepeatOnStarted
@@ -302,6 +303,7 @@ class DeviceActivity : BaseActivity() {
                 age = user.age,
                 height = user.height.toFloat(),
                 weight = user.weight.toFloat(),
+                scanRecord = ScannerHelper.getScanRecordCache(device.address),
             )
         }
     }

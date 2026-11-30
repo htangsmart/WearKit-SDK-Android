@@ -11,21 +11,30 @@ fun Context.getAppStorage(): SharedPreferences {
 
 /**
  * Get connection method.
- * true for BLE
- * false for SPP
+ * Stored as int: 0=default(null), 1=BLE(true), 2=SPP(false)
  */
-fun Context.getConnectionMethod(): Boolean {
-    return getAppStorage().getBoolean("connection_method", true)
+fun Context.getConnectionMethod(): Boolean? {
+    return when (getAppStorage().getInt(KEY_CONNECTION_METHOD, 0)) {
+        1 -> true
+        2 -> false
+        else -> null
+    }
 }
 
 /**
  * Set connection method.
- * true for BLE
- * false for SPP
+ * null=default, true=BLE, false=SPP
  */
-fun Context.setConnectionMethod(method: Boolean) {
-    return getAppStorage().edit {
-        putBoolean("connection_method", method)
+fun Context.setConnectionMethod(method: Boolean?) {
+    val value = when (method) {
+        true -> 1
+        false -> 2
+        null -> 0
+    }
+    getAppStorage().edit {
+        // Drop legacy boolean key to avoid ClassCastException if mixed types share the old name.
+        remove("connection_method")
+        putInt(KEY_CONNECTION_METHOD, value)
     }
 }
 
@@ -38,3 +47,5 @@ fun Context.setSkipAuth(value: Boolean) {
         putBoolean("skip_auth", value)
     }
 }
+
+private const val KEY_CONNECTION_METHOD = "connection_method_int"
