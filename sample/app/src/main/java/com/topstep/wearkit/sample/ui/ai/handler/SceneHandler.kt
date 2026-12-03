@@ -87,10 +87,12 @@ abstract class SceneHandler(
     }
 
     /**
-     * 结束采集。`audio()` dispose 会使 session 自行 [WKSpeechSession.release]；
+     * 结束采集。start 之前 stop() 不会回调 onStop，
+     * 先关掉构造时的 audio() 订阅，session 会自行 release。
      * 不释放 Handler。可重复调用。
      */
     fun stopAudio() {
+        audioSource?.releaseUpstream()
         audioSource?.stop()
     }
 
@@ -100,6 +102,7 @@ abstract class SceneHandler(
     fun release() {
         if (!released.compareAndSet(false, true)) return
         runCatching {
+            audioSource?.releaseUpstream()
             audioSource?.stop()
             audioSource = null
             disposables.clear()
