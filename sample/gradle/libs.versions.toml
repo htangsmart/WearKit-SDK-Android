@@ -56,9 +56,8 @@ espresso-core = "3.5.1"
 robolectric = "4.9"
 mockito = "4.9.0"
 mockk = "1.12.5"
-# 骆方案认证 sdk,主要用于sdk-fitcloud的微信支付认证功能，sdk-abmate-adapter的离线语音认证功能。升版本后执行 ./gradlew publishArtilleryPay，
-# 否则 publishAllPublicationsToTopstepRepository 会失败提醒。
-artillery-pay = "leadingSmart_1.0.54"
+# 与根工程 gradle/libs.versions.toml 保持一致。sample 单独作为 Gradle 根工程编 sdk-fitcloud 时需要这个别名。
+artillery-pay = "leadingSmart_1.0.56"
 
 [plugins]
 android-application = { id = "com.android.application", version.ref = "android-gradle" }
