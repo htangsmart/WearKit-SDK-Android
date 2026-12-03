@@ -1,10 +1,8 @@
 package com.topstep.wearkit.sample.ui.others
 
 import android.content.Intent
-import android.graphics.Color
 import android.net.Uri
 import android.os.Bundle
-import android.view.LayoutInflater
 import android.view.WindowManager
 import androidx.activity.result.contract.ActivityResultContracts
 import com.github.kilnn.tool.widget.ktx.clickTrigger
@@ -15,8 +13,8 @@ import com.topstep.wearkit.apis.model.speech.WKSpeechSession
 import com.topstep.wearkit.sample.MyApplication
 import com.topstep.wearkit.sample.R
 import com.topstep.wearkit.sample.databinding.ActivityUgreenBinding
+import com.topstep.wearkit.sample.databinding.DialogUgreenDanmuBinding
 import com.topstep.wearkit.sample.ui.base.BaseActivity
-import com.topstep.wearkit.sample.widget.ColorPickerView
 import io.reactivex.rxjava3.android.schedulers.AndroidSchedulers
 import io.reactivex.rxjava3.core.Completable
 import io.reactivex.rxjava3.disposables.Disposable
@@ -35,10 +33,25 @@ class UGreenActivity : BaseActivity() {
     private var disposable: Disposable? = null
     private var playDisposable: Disposable? = null
     private var lastConfig: UGreenConfig? = null
+
+    /** Config captured when custom theme is chosen, applied after the background finishes. */
+    private var pendingCustomConfig: UGreenConfig? = null
     private val playStopRequested = AtomicBoolean(false)
 
     /** Bumped on each start/stop so a late finally{} cannot stop a newer play session. */
     private val playSession = AtomicInteger(0)
+
+    private val selectImageLauncher = registerForActivityResult(
+        ActivityResultContracts.StartActivityForResult()
+    ) { result ->
+        val uri = result.data?.data
+        if (result.resultCode == RESULT_OK && uri != null) {
+            setCustomTheme(uri)
+        } else {
+            pendingCustomConfig = null
+            if (result.resultCode == RESULT_OK) toast("Select file error!")
+        }
+    }
 
     private val selectAudioLauncher = registerForActivityResult(
         ActivityResultContracts.StartActivityForResult()
@@ -129,30 +142,20 @@ class UGreenActivity : BaseActivity() {
         }
         viewBind.itemLyricTheme.clickTrigger {
             withCurrentConfig { config ->
-                val items = arrayOf("Custom (0)", "1", "2", "3", "4")
+                val items = arrayOf("Custom (0)", "1", "2")
                 val checked = config.lyricTheme.coerceIn(0, 4)
                 MaterialAlertDialogBuilder(this)
                     .setTitle("Lyric Theme")
                     .setSingleChoiceItems(items, checked) { dialog, which ->
                         dialog.dismiss()
-                        updateConfig(config.copy(lyricTheme = which), "Lyric theme")
+                        if (which == 0) {
+                            pendingCustomConfig = config
+                            openImagePicker()
+                        } else {
+                            updateConfig(config.copy(lyricTheme = which), "Lyric theme")
+                        }
                     }
                     .show()
-            }
-        }
-        viewBind.itemLyricColor.clickTrigger {
-            withCurrentConfig { config ->
-                val view = LayoutInflater.from(this).inflate(R.layout.dialog_color_picker, null)
-                val colorPickerView = view.findViewById<ColorPickerView>(R.id.color_pick_view)
-                MaterialAlertDialogBuilder(this)
-                    .setTitle("Lyric Color")
-                    .setView(view)
-                    .setNegativeButton(android.R.string.cancel, null)
-                    .setPositiveButton(android.R.string.ok) { _, _ ->
-                        updateConfig(config.copy(lyricColor = colorPickerView.selectedColor), "Lyric color")
-                    }
-                    .show()
-                Unit
             }
         }
         viewBind.itemPlayOpus.clickTrigger {
@@ -162,6 +165,35 @@ class UGreenActivity : BaseActivity() {
                 openAudioPicker()
             }
         }
+    }
+
+    private fun openImagePicker() {
+        val intent = Intent(Intent.ACTION_OPEN_DOCUMENT).apply {
+            type = "image/*"
+            addCategory(Intent.CATEGORY_OPENABLE)
+        }
+        try {
+            selectImageLauncher.launch(intent)
+        } catch (e: Exception) {
+            Timber.w(e)
+            toast("Select file error!")
+        }
+    }
+
+    private fun setCustomTheme(uri: Uri) {
+        val config = pendingCustomConfig ?: return
+        pendingCustomConfig = null
+        disposable?.dispose()
+        toast("Player background…")
+        disposable = wearKit.b2b.ugreenAbility.setPlayerBackground(uri)
+            .ignoreElements()
+            .observeOn(AndroidSchedulers.mainThread())
+            .subscribe({
+                updateConfig(config.copy(lyricTheme = 0), "Lyric theme")
+            }, {
+                Timber.w(it)
+                toast(it.stackTraceToString())
+            })
     }
 
     private fun openAudioPicker() {
@@ -293,18 +325,32 @@ class UGreenActivity : BaseActivity() {
 
     private fun addUGreenDanMu(@UGreenDanMu.Type type: Int) {
         val isMine = type == UGreenDanMu.Type.MINE
-        val item = UGreenDanMu(
-            type = type,
-            text = if (isMine) "我的弹幕" else "好友弹幕",
-            color = if (isMine) Color.CYAN else Color.MAGENTA,
-            fontSizePx = 32,
-            animation = if (isMine) UGreenDanMu.Animation.HEART else UGreenDanMu.Animation.NONE,
-            walkSpeedPxPerSec = 60,
-        )
-        val successMsg = if (isMine) "Add mine danmu" else "Add friend danmu"
-        executeDanMu(successMsg) {
-            wearKit.b2b.ugreenAbility.addDanMu(listOf(item))
-        }
+        val dialogBinding = DialogUgreenDanmuBinding.inflate(layoutInflater)
+        dialogBinding.editDanmuText.setText(if (isMine) "我的弹幕" else "好友弹幕")
+        MaterialAlertDialogBuilder(this)
+            .setTitle(if (isMine) "Add Mine DanMu" else "Add Friend DanMu")
+            .setView(dialogBinding.root)
+            .setNegativeButton(android.R.string.cancel, null)
+            .setPositiveButton(android.R.string.ok) { _, _ ->
+                val colorIndex = when (dialogBinding.groupColorIndex.checkedRadioButtonId) {
+                    R.id.color_index_1 -> 1
+                    R.id.color_index_2 -> 2
+                    else -> 0
+                }
+                val item = UGreenDanMu(
+                    type = type,
+                    text = dialogBinding.editDanmuText.text?.toString().orEmpty(),
+                    fontSizePx = 32,
+                    animation = if (isMine) UGreenDanMu.Animation.HEART else UGreenDanMu.Animation.NONE,
+                    walkSpeedPxPerSec = 60,
+                    colorIndex = colorIndex,
+                )
+                val successMsg = if (isMine) "Add mine danmu" else "Add friend danmu"
+                executeDanMu(successMsg) {
+                    wearKit.b2b.ugreenAbility.addDanMu(listOf(item))
+                }
+            }
+            .show()
     }
 
     private fun executeDanMu(successMsg: String, action: () -> Completable) {
@@ -386,6 +432,7 @@ class UGreenActivity : BaseActivity() {
             append("keyFunction=").append(key).append('\n')
             append("keepScreenOn=").append(pages).append('\n')
             append("lyricTheme=").append(config.lyricTheme).append('\n')
+            @Suppress("DEPRECATION")
             append("lyricColor=#").append("%08X".format(config.lyricColor))
         }
     }

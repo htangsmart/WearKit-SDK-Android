@@ -80,11 +80,6 @@
                 style="@style/Widget.Sample.PreferenceView.Item"
                 app:preferenceTitle="Lyric Theme"/>
 
-            <com.github.kilnn.tool.widget.item.PreferenceItem
-                android:id="@+id/item_lyric_color"
-                style="@style/Widget.Sample.PreferenceView.Item"
-                app:preferenceTitle="Lyric Color"/>
-
         </LinearLayout>
 
         <com.github.kilnn.tool.widget.item.PreferenceItem

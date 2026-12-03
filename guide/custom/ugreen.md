@@ -74,8 +74,8 @@ dependencies {
 
 使用 `wearkit.b2b.ugreenAbility`：
 
-- 弹幕：`clearDanMu(type)` / `addDanMu(items)`（空列表不发包）/ `compat.isSupportDanMu()`；
-- 配置：`requestConfig()` / `setConfig(UGreenConfig)`；
+- 弹幕：`clearDanMu(type)` / `addDanMu(items)`（空列表不发包；颜色用 `UGreenDanMu.colorIndex` 选择设备内置色（0..255，不传为 0）；设备忽略 `color`，`color` 已废弃）/ `compat.isSupportDanMu()`；
+- 配置：`requestConfig()` / `setConfig(UGreenConfig)`；自定义模式先 `setPlayerBackground(uri)`（进度 0–100）并等待完成，再 `setConfig` 且 `lyricTheme` 为 0；
 
 ### 3.6 OTA 固件升级
 
@@ -146,5 +146,23 @@ sample_2026_10_27
 
 其他已知问题：
 1. 使用耳机或设备拾音时，可能会丢失前一两个字，sdk待优化
+
+### 2026/12/03
+wearkit:3.0.3.1-UGREEN-SNAPSHOT
+* 需求变更，弹幕设置 UGreenDanMu.color 字段无效，改为使用 UGreenDanMu.colorIndex 去指定设备内置的颜色。设备内置几组颜色待产品确认，api传index即可。
+* 需求变更，播放器主题自定义模式 UGreenConfig.lyricColor 字段无效，改为使用 UGreenAbility.setPlayerBackground 设置自定义背景，然后在发送 UGreenConfig(lyricTheme=0)
+* WKSpeechAiAbility.Record 增加 observePaused():Observable<Boolean> 方法，监听录音暂停/恢复
+* 视频表盘内部现在支持原生库。app添加了ffmpeg依赖就用ffmpeg，没有则用原生库。测试发现，原生库处理时间大概要翻2-3倍，不同大小的原视频时间不同。
+* 视频表盘 WKDialStyleAbility.CreateInput 增加参数 requireAudio，可以选择是否保留视频里的音频数据
+
+aikit:1.0.4-UGREEN-SNAPSHOT
+* 无变更，仅在版本号中增加“UGREEN”，避免和其他版本冲突。
+
+sample_2026_12_03
+* 增加WKDialStyleAbility.CreateInput 参数 requireAudio 用法示例
+* UGreenActivity里增加循环播放音频测试功耗的示例
+* 解决上次遗留问题："使用耳机或设备拾音时，可能会丢失前一两个字"
+* UGreenActivity里修改关于弹幕颜色示例
+* UGreenActivity里修改关于播放器自定义主题示例
 
 ---

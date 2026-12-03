@@ -661,7 +661,8 @@ heartRateAbility.compat.isSupportMonitorConfig()  // 是否支持自动监测配
 - `getLang()` 设备指定的 ASR 语言字节码（null=未指定/不支持，回退系统语言）
 - `isSupportText()` / `sendTextSource(text, isComplete)` 向设备推送录音 ASR 文本（整句快照，非增量）
 - `isSupportPause()` 为 true 时可用 `pause()` / `resume()`（幂等；本地采集立即暂停/恢复，Completable 只表示设备是否收到通知）
-- `isPaused()` / `getDurationMs()` 可在活跃 Record 会话上轮询（即使不支持 pause；时长为累计录音毫秒、不含暂停，非墙钟）
+- `isPaused()` / `getDurationMs()` 可轮询（即使不支持 pause）。无录音会话时 `isPaused()` 为 `true`；时长为累计录音毫秒、不含暂停，非墙钟，无会话时为 `0`
+- `observePaused()` 订阅之后才发：当前录音的暂停/恢复、新录音开始时的状态、录音结束时的 `true`。订阅当下不发；没有录音会话时不发。结束时的 `true` 与无会话时的 `isPaused()` 一致
 
 **Translate 子能力（翻译/对话翻译回推）**
 - `getLang()` 设备设置的语言对（`WKTranslateLang`，null 时回退系统）
@@ -692,7 +693,7 @@ heartRateAbility.compat.isSupportMonitorConfig()  // 是否支持自动监测配
 - **B2b**：`hsdAbility` + `titanAbility` + `ugreenAbility` 子能力入口
 - **HsdAbility（家长管控/教育定制场景）**：`setIceLabels`（快捷联系人标签）/`setParentalMode`/`requestParentalMode`（家长模式）/`setClassRoomMode`/`requestClassRoomMode`（课堂模式）/`setTasks`/`requestTasks`/`exchangeTaskReward`（任务与奖励）/`setHabits`/`requestHabits`（习惯）/`requestAppUsageInfo`/`requestGameUsageInfo`/`resetUsageInfo`（使用统计）/`setGameRankingTrends`（游戏排行）；compat 对应 isSupport 系列 + `getTaskMaxNumber()/getHabitMaxNumber()`
 - **TitanAbility（二维码）**：`requestQrCode()`/`setQrCode(map)`（`map` 为期望完整列表，未包含的项会删除）；新增/删除自定义项用 `FixedHashMap.putUnLimit` / `removeUnLimit`（`put`/`remove` 对缺席 key 会抛错）；空 value 表示清空或移除；`compat.isSupportQrCode()`
-- **UGreenAbility**：`clearDanMu(type)` / `addDanMu(items)`（空列表不发包）；`requestConfig()` / `setConfig(UGreenConfig)`；`compat.isSupportDanMu()`
+- **UGreenAbility**：`clearDanMu(type)` / `addDanMu(items)`（空列表不发包；弹幕颜色用 `UGreenDanMu.colorIndex` 选择设备内置色（0..255，不传为 0）；设备忽略 `color`，`color` 已废弃）；`requestConfig()` / `setConfig(UGreenConfig)`；`setPlayerBackground(uri)`（播放器背景图，进度 0–100；先等它完成，再 `setConfig` 且 `lyricTheme` 为 0）；`compat.isSupportDanMu()`
 
 ---
 

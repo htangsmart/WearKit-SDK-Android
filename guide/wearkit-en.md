@@ -665,7 +665,8 @@ Common pattern: `requestDirSpace()` (space) / `requestFiles()` (list) / `addFile
 - `getLang()` device-specified ASR language byte code (null = unspecified/unsupported; fall back to system language)
 - `isSupportText()` / `sendTextSource(text, isComplete)` push recording ASR text to the device (full-sentence snapshot, not incremental)
 - `isSupportPause()` when true, `pause()` / `resume()` are available (idempotent; local capture pauses/resumes immediately; Completable only means the device was notified)
-- `isPaused()` / `getDurationMs()` may be polled on an active Record session (even without pause support; duration is accumulated recording ms excluding pause, not wall-clock)
+- `isPaused()` / `getDurationMs()` may be polled even without pause support. `isPaused()` is `true` when there is no Record session. Duration is accumulated recording ms excluding pause, not wall-clock, and `0` when there is no session
+- `observePaused()` emits only after subscription: pause/resume of the active recording, the state when a recording starts, and `true` when it ends. Nothing on subscribe, and nothing while there is no Record session. The `true` on end matches `isPaused()` with no session
 
 **Translate sub-ability (translate / chat-translate push-back)**
 - `getLang()` language pair set by the device (`WKTranslateLang`; fall back to system when null)
@@ -696,7 +697,7 @@ For specific customer projects only; availability depends on device / commercial
 - **B2b**: entry points `hsdAbility` + `titanAbility` + `ugreenAbility`
 - **HsdAbility (parental control / education custom)**: `setIceLabels` (quick-contact labels) / `setParentalMode` / `requestParentalMode` (parental mode) / `setClassRoomMode` / `requestClassRoomMode` (classroom mode) / `setTasks` / `requestTasks` / `exchangeTaskReward` (tasks & rewards) / `setHabits` / `requestHabits` (habits) / `requestAppUsageInfo` / `requestGameUsageInfo` / `resetUsageInfo` (usage stats) / `setGameRankingTrends` (game ranking); compat has matching isSupport series + `getTaskMaxNumber()/getHabitMaxNumber()`
 - **TitanAbility (QR codes)**: `requestQrCode()` / `setQrCode(map)` (`map` is the full desired list; omitted entries are removed); add/remove custom entries with `FixedHashMap.putUnLimit` / `removeUnLimit` (`put` / `remove` throw when the key is absent); empty value clears or removes; `compat.isSupportQrCode()`
-- **UGreenAbility**: `clearDanMu(type)` / `addDanMu(items)` (empty list sends no packet); `requestConfig()` / `setConfig(UGreenConfig)`; `compat.isSupportDanMu()`
+- **UGreenAbility**: `clearDanMu(type)` / `addDanMu(items)` (empty list sends no packet; danmu color uses `UGreenDanMu.colorIndex` for a device built-in color (0..255; omitted value is 0); the device ignores `color`, which is deprecated); `requestConfig()` / `setConfig(UGreenConfig)`; `setPlayerBackground(uri)` (player background, progress 0–100; wait for it to finish, then `setConfig` with `lyricTheme` 0); `compat.isSupportDanMu()`
 
 ---
 
