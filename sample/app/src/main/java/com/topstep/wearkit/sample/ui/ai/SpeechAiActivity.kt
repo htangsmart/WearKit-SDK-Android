@@ -16,6 +16,7 @@ import com.topstep.wearkit.sample.ui.ai.chat.ChatActivity
 import com.topstep.wearkit.sample.ui.ai.chattranslate.ChatTranslateActivity
 import com.topstep.wearkit.sample.ui.ai.chattranslate.ChatTranslateTranscript
 import com.topstep.wearkit.sample.ui.ai.debug.SettingDebugScoActivity
+import com.topstep.wearkit.sample.ui.ai.dial.DialActivity
 import com.topstep.wearkit.sample.ui.ai.record.RecordActivity
 import com.topstep.wearkit.sample.ui.ai.translate.TranslateActivity
 import com.topstep.wearkit.sample.ui.ai.wav.SaveWavForDebug
@@ -111,6 +112,12 @@ class SpeechAiActivity : BaseActivity() {
             }
             if (SpeechAiManager.state.value == SpeechAiManager.State.READY) {
                 startActivity(Intent(this, AskActivity::class.java))
+            }
+        }
+
+        viewBind.btnDial.setOnClickListener {
+            if (SpeechAiManager.state.value == SpeechAiManager.State.READY) {
+                startActivity(Intent(this, DialActivity::class.java))
             }
         }
 
