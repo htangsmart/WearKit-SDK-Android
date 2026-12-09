@@ -9,8 +9,8 @@ import android.media.AudioManager
 import android.media.AudioTrack
 import android.os.Bundle
 import com.topstep.opus.tool.OpusDecoder
-import com.topstep.wearkit.apis.model.speech.WKAudioFormat
 import com.topstep.wearkit.apis.model.camera.WKLiveSession
+import com.topstep.wearkit.apis.model.speech.WKAudioFormat
 import com.topstep.wearkit.sample.MyApplication
 import com.topstep.wearkit.sample.databinding.ActivityLiveBinding
 import com.topstep.wearkit.sample.ui.base.BaseActivity
@@ -71,6 +71,12 @@ class LiveActivity : BaseActivity() {
                     Timber.w(it, "live video error")
                     toast("Live error: ${it.message}")
                     finish()
+                }, {
+                    Timber.i("live video completed")
+                    if (session != null && !isFinishing) {
+                        toast("Live ended")
+                        finish()
+                    }
                 })
         )
         disposables.add(
