@@ -9,6 +9,7 @@ import com.github.kilnn.tool.widget.ktx.clickTrigger
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import com.topstep.wearkit.apis.model.b2b.UGreenConfig
 import com.topstep.wearkit.apis.model.b2b.UGreenDanMu
+import com.topstep.wearkit.apis.model.b2b.UGreenMessage
 import com.topstep.wearkit.apis.model.speech.WKSpeechSession
 import com.topstep.wearkit.sample.MyApplication
 import com.topstep.wearkit.sample.R
@@ -31,6 +32,7 @@ class UGreenActivity : BaseActivity() {
     private val wearKit = MyApplication.wearKit
     private lateinit var viewBind: ActivityUgreenBinding
     private var disposable: Disposable? = null
+    private var messageDisposable: Disposable? = null
     private var playDisposable: Disposable? = null
     private var lastConfig: UGreenConfig? = null
 
@@ -179,6 +181,47 @@ class UGreenActivity : BaseActivity() {
                 openAudioPicker()
             }
         }
+        observeUGreenMessage()
+    }
+
+    private fun observeUGreenMessage() {
+        messageDisposable = wearKit.b2b.ugreenAbility.observeUGreenMessage()
+            .filter { it == UGreenMessage.ENTER_DANMU }
+            .concatMapCompletable {
+                Timber.i("UGreen message: ENTER_DANMU")
+                onDeviceEnterDanMu()
+            }
+            .subscribe({}, {
+                Timber.w(it)
+            })
+    }
+
+    private fun onDeviceEnterDanMu(): Completable {
+        if (!wearKit.b2b.ugreenAbility.compat.isSupportDanMu()) {
+            return Completable.fromAction {
+                toast(R.string.tip_un_support)
+            }.subscribeOn(AndroidSchedulers.mainThread())
+        }
+        val items = listOf("111", "222", "333").map { text ->
+            UGreenDanMu(
+                type = UGreenDanMu.Type.FRIEND,
+                text = text,
+                fontSizePx = 32,
+                animation = UGreenDanMu.Animation.NONE,
+                walkSpeedPxPerSec = 60,
+            )
+        }
+        return wearKit.b2b.ugreenAbility.clearDanMu(UGreenDanMu.Clear.ALL)
+            .andThen(wearKit.b2b.ugreenAbility.addDanMu(items))
+            .observeOn(AndroidSchedulers.mainThread())
+            .doOnComplete {
+                toast("Enter danmu: cleared and sent 3 friend danmus")
+            }
+            .doOnError {
+                Timber.w(it)
+                toast(it.stackTraceToString())
+            }
+            .onErrorComplete()
     }
 
     private fun openImagePicker() {
@@ -505,6 +548,7 @@ class UGreenActivity : BaseActivity() {
 
     override fun onDestroy() {
         stopPlayOpus()
+        messageDisposable?.dispose()
         disposable?.dispose()
         super.onDestroy()
     }

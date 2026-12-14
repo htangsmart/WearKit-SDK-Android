@@ -76,6 +76,7 @@ dependencies {
 
 - 弹幕：`clearDanMu(type)`（按范围清空：`UGreenDanMu.Clear.ALL / MINE / FRIEND`）/ `deleteDanMu(index)`（按 `requestDanMu()` 返回顺序删除单条，`0..127`）/ `addDanMu(items)`（空列表不发包）/ `requestDanMu()`（查询设备全量弹幕）/ `compat.isSupportDanMu()`；
 - 配置：`requestConfig()` / `setConfig(UGreenConfig)`（全局弹幕内置颜色序号通过 `UGreenConfig.danMuColorIndex`（`0..255`）设置）；自定义模式先 `setPlayerBackground(uri)`（进度 0–100）并等待完成，再 `setConfig` 且 `lyricTheme` 为 0；
+- 消息: `observeUGreenMessage`监听消息(目前有`UGreenMessage.ENTER_DANMU`)
 
 ### 3.6 OTA 固件升级
 
@@ -171,9 +172,11 @@ wearkit:3.0.3.2-UGREEN-SNAPSHOT
 * UGreenAbility 增加 requestDanMu 方法，获取所有弹幕
 * UGreenDanMu 删除无用的 color 和 colorIndex 字段
 * UGreenConfig 删除无用的 lyricColor 字段，增加 danMuColorIndex 字段
+* UGreenAbility 增加 observeUGreenMessage 方法，监听消息（如`UGreenMessage.ENTER_DANMU`进入弹幕页面）
 
 sample_2026_12_14
 * UGreenActivity里修改关于弹幕颜色示例
 * UGreenActivity里添加请求弹幕删除弹幕示例
+* UGreenActivity里监听进入弹幕页面消息
 
 ---
