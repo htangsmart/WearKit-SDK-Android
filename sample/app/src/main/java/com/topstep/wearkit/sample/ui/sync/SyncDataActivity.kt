@@ -66,11 +66,14 @@ class SyncDataActivity : BaseActivity() {
             }
             val timeProvider = SyncTimeProviderIncremental(this, "sample_sync_time", device)
             wearKit.deviceAbility.syncData(timeProvider)
-                .observeOn(AndroidSchedulers.mainThread())
                 .subscribeOn(Schedulers.io())
-                .subscribe({
+                .observeOn(Schedulers.io(), true)
+                .doOnNext {
                     saveSyncData(it)
                     timeProvider.onItemSyncSuccess(it)
+                }
+                .observeOn(AndroidSchedulers.mainThread(), true)
+                .subscribe({
                 }, {
                     Timber.i(it)
                     toast(R.string.tip_failed)
@@ -208,6 +211,23 @@ class SyncDataActivity : BaseActivity() {
                     daily.items.forEach { item ->
                         Timber.e("Sync HRV Item:ts=%s hrv=%d", format.format(item.timestampSeconds * 1000L), item.hrv)
                     }
+                }
+            }
+
+            WKSyncData.Type.ECG -> {
+                val format = SimpleDateFormat("yyyy-MM-dd HH:mm:ss", Locale.US)
+                val records = data.toEcg().orEmpty()
+                Timber.i("Sync ECG count=%d", records.size)
+                records.forEach { record ->
+                    val summary = record.parseDetail()?.summary
+                    Timber.i(
+                        "Sync ECG record: ts=%s rate=%dHz items=%d hasRaw=%s summary=%s",
+                        format.format(record.timestampSeconds * 1000L),
+                        record.samplingRate,
+                        record.items.size,
+                        record.raw != null,
+                        summary,
+                    )
                 }
             }
 

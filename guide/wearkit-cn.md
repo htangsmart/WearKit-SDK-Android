@@ -354,6 +354,7 @@ WearKit sample 的 `ACCESS_COARSE_LOCATION`、`ACCESS_FINE_LOCATION` 与上面�
 | 数据 | `temperatureAbility` | 体温测量/监测 |
 | 数据 | `sportAbility` | 设备运动状态（运动中/类型） |
 | 数据 | `sleepAbility` | 睡眠相关设备消息（如睡眠开始） |
+| 数据 | `ecgAbility` | 心电实时测量（兼容新/老心电协议） |
 | 文件 | `musicAbility` | 音乐文件推送（仅 .mp3） |
 | 文件 | `eBookAbility` | 电子书推送（text/plain） |
 | 文件 | `albumAbility` | 图片推送 |
@@ -537,6 +538,10 @@ heartRateAbility.compat.isSupportMonitorConfig()  // 是否支持自动监测配
   ```
 - **WKSportAbility 运动状态**：`requestSportState()/observeSportState()`（是否运动中/运动类型）；`compat.isSupportSportState()`
 - **WKSleepAbility 睡眠消息**：已改为 `deviceAbility.observeMessage()` 的 `WKMessage.Type.SLEEP_START`（设备通知睡眠测量/睡眠模式已开始，`data` 为 null）。`observeSleepMessage()` 已废弃。是否发值取决于设备/adapter；不支持时不会发值
+- **WKEcgAbility 心电测量**：
+  - `compat.isSupport()` / `compat.isSupportMeasure()` 判断设备是否支持心电（新/老心电统一返回 true）；`compat.isLegacy()` 区分新版 55 AA 协议（`false`）与老心电兼容模式（`true`）
+  - `measureRealtime(suggestSamplingRateHz = 0, suggestDurationSec = 0) : Observable<EcgMeasureEvent>` 启动实时心电测量，中途 `dispose` 自动下发停止指令；不支持时抛出 `WKUnsupportedException`
+  - 事件流使用 `EcgMeasureEvent` 子类匹配（`Started` / `Waveform` / `LeadContact` / `Metrics` / `Progress` / `Completed` / `Failed`）：新版心电下 `Waveform.samples` 为有符号 µV、`Completed.summary` 必非 null；老心电兼容模式下 `Waveform.samples` 为 2B 无符号 ADC 码值、模拟持续导联接触且无实时指标、`Completed.summary` 为 null
 
 <a id="4-4-file"></a>
 
@@ -704,19 +709,31 @@ heartRateAbility.compat.isSupportMonitorConfig()  // 是否支持自动监测配
 ```kotlin
 val timeProvider = SyncTimeProviderIncremental(context, "sync_time", deviceAddress)
 deviceAbility.syncData(timeProvider, WKSyncData.Type.ACTIVITY, WKSyncData.Type.HEART_RATE, ...)
-    .subscribe { syncData ->  // WKSyncData：按 type 分发各类数据
+    .observeOn(AndroidSchedulers.mainThread(), true) // 建议 delayError = true，避免后续类型报错清队丢弃前序已发射数据
+    .subscribe({ syncData ->  // WKSyncData：按 type 分发各类数据
         when (syncData.type) {
             WKSyncData.Type.ACTIVITY -> { /* 写入本地 */ }
             WKSyncData.Type.HEART_RATE -> { /* 写入本地 */ }
+            WKSyncData.Type.ECG -> {
+                syncData.toEcg()?.forEach { record ->
+                    // record.items：波形采样点（新心电为有符号 µV，老心电为 2B 无符号 ADC）
+                    // 新心电 record.raw != null，可用 record.parseDetail() 或 WKEcgParser.parse(raw) 解析完整汇总与时间线
+                    val detail = record.parseDetail()
+                }
+            }
         }
         timeProvider.onItemSyncSuccess(syncData)
-    }
+    }, { error ->
+        /* 同步出错 */
+    })
 ```
 
+- 下游切线程建议始终使用 `.observeOn(scheduler, true)`（`delayError = true`），防止某后续同步类型出错时 RxJava `observeOn` 提前清队丢弃尚未消费的前序 `WKSyncData`
 - 每条数据写入本地成功后再调用 `onItemSyncSuccess`，下次才会从新的时间接着拉；保存失败不要调用。没有数据的回调会被忽略。`SyncTimeProviderWholeDay` 同样要调用，它按上次同步所在自然日的 0 点到现在取范围，适合睡眠这类日汇总
 - 自己实现 `WKSyncTimeProvider` 时只有 `getRange`，没有 `onItemSyncSuccess`，下次起点由自己的 `getRange` 维护
 - `getSyncTypes()` 返回设备支持的类型；`observeSyncState()` 观察同步状态
-- 模型类：`WKSleepItem/WKSleepSegment/WKActivityItem/WKHRVDaily/WKSportRecord...`
+- 模型类：`WKSleepItem/WKSleepSegment/WKActivityItem/WKHRVDaily/WKSportRecord/WKEcgRecord...`
+- 心电历史（`WKSyncData.Type.ECG`）：同时兼容老心电与新版 55 AA 心电，`toEcg()` 返回 `List<WKEcgRecord>`。新心电 `raw != null` 时可通过 `record.parseDetail()` 或 `WKEcgParser.parse(raw)` 获取完整 `EcgDetail`（汇总 `EcgSummary`、带 `reliable` 标记的波形包、导联与实时指标时间线）；老心电 `raw == null`。自定义 `WKSyncTimeProvider` 时，ECG 下次起点应取已保存值与本次最大 `timestampSeconds` 两者的较大值（不要人为 `+1`），内置 `SyncTimeProviderIncremental` / `SyncTimeProviderWholeDay` 已按此处理
 - 运动轨迹：FitCloud 设备支持 GPS 时，`WKSportRecord.gpsItems` 带运动轨迹（`WKSportGpsItem` 列表，WGS84 原始坐标，SDK 不做地图纠偏）；没有轨迹时为 null。轨迹随 SPORT 一起回调，没有单独的 GPS 类型。`gpsItems` 不参与 `equals` / `hashCode` / `copy()`，对记录 `copy()` 后需自行带上
 - 重复回调：轨迹晚于运动汇总到达时，SPORT 结果会再次带上这条已回调过的运动（可能早于本次时间范围）。宿主 App 应按设备地址与 `timestampSeconds` 覆盖写入，不要当作新增记录
 - 自定义 `WKSyncTimeProvider` 时，SPORT 的下次同步起点应取已保存值与本次结果中最大的 `endTimestampSeconds` 两者的较大值，不要直接取列表最后一条，否则同步时间可能倒退；内置的 `SyncTimeProviderIncremental` / `SyncTimeProviderWholeDay` 已按此处理

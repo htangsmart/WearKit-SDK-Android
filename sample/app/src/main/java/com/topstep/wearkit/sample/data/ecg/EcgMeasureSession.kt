@@ -1,7 +1,7 @@
 package com.topstep.wearkit.sample.data.ecg
 
-import com.topstep.fitcloud.sdk.v2.model.data.FcEcgMeasureEvent
-import com.topstep.fitcloud.sdk.v2.model.data.FcEcgMeasureSummary
+import com.topstep.wearkit.base.model.data.EcgMeasureEvent
+import com.topstep.wearkit.base.model.data.EcgSummary
 import com.topstep.wearkit.sample.entity.EcgReportEntity
 import java.util.UUID
 
@@ -22,44 +22,46 @@ class EcgMeasureSession(
     private val metricsTimeline = ArrayList<MetricsPoint>()
     private val progressTimeline = ArrayList<Int>()
 
-    var summary: FcEcgMeasureSummary? = null
+    var summary: EcgSummary? = null
         private set
     var failedReasonCode: Int? = null
         private set
 
-    fun onEvent(event: FcEcgMeasureEvent) {
+    fun onEvent(event: EcgMeasureEvent) {
         when (event) {
-            is FcEcgMeasureEvent.Started -> {
+            is EcgMeasureEvent.Started -> {
                 samplingRate = event.samplingRate
                 expectedDurationSec = event.expectedDurationSec
             }
-            is FcEcgMeasureEvent.Waveform -> {
+            is EcgMeasureEvent.Waveform -> {
                 val incoming = event.samples
                 samples.ensureCapacity(samples.size + incoming.size)
                 for (i in incoming.indices) {
                     samples.add(incoming[i])
                 }
             }
-            is FcEcgMeasureEvent.LeadContact -> {
+            is EcgMeasureEvent.LeadContact -> {
                 leadTimeline.add(LeadPoint(event.sampleIndex, event.contacted))
             }
-            is FcEcgMeasureEvent.Metrics -> {
+            is EcgMeasureEvent.Metrics -> {
                 metricsTimeline.add(
                     MetricsPoint(
                         sampleIndex = event.sampleIndex,
                         heartRate = event.heartRate,
                         qtc = event.qtc,
                         rmssd = event.rmssd,
+                        sdnn = event.sdnn,
+                        hrv = event.hrv,
                     )
                 )
             }
-            is FcEcgMeasureEvent.Progress -> {
+            is EcgMeasureEvent.Progress -> {
                 progressTimeline.add(event.percent)
             }
-            is FcEcgMeasureEvent.Completed -> {
+            is EcgMeasureEvent.Completed -> {
                 summary = event.summary
             }
-            is FcEcgMeasureEvent.Failed -> {
+            is EcgMeasureEvent.Failed -> {
                 failedReasonCode = event.reasonCode
             }
         }
@@ -71,13 +73,15 @@ class EcgMeasureSession(
 
     fun getMetricsTimeline(): List<MetricsPoint> = metricsTimeline.toList()
 
-    /** 仅在 Completed 后可生成报告实体。 */
+    /** 仅在 Completed 且 summary != null（新版心电）时可生成报告实体；老心电兼容模式 summary 为 null 返回 null。 */
     fun toReportEntityOrNull(): EcgReportEntity? {
         val s = summary ?: return null
+        val timeMs = if (s.startTimestampSeconds > 0L) s.startTimestampSeconds * 1000L else startTimeMs
+        val rate = if (s.samplingRate > 0) s.samplingRate else samplingRate
         return EcgReportEntity(
             reportId = reportId,
-            timeMs = startTimeMs,
-            samplingRate = samplingRate,
+            timeMs = timeMs,
+            samplingRate = rate,
             expectedDurationSec = expectedDurationSec,
             avgHr = s.avgHr,
             maxHr = s.maxHr,
@@ -101,5 +105,7 @@ class EcgMeasureSession(
         val heartRate: Int?,
         val qtc: Int?,
         val rmssd: Int?,
+        val sdnn: Int? = null,
+        val hrv: Int? = null,
     )
 }

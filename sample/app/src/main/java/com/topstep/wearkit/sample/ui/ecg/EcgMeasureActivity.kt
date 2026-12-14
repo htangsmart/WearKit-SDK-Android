@@ -11,10 +11,9 @@ import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import com.topstep.fitcloud.sdk.exception.FcEcgStartFailedException
 import com.topstep.fitcloud.sdk.exception.FcSyncBusyException
 import com.topstep.fitcloud.sdk.exception.FcUnSupportFeatureException
-import com.topstep.fitcloud.sdk.v2.FcSDK
-import com.topstep.fitcloud.sdk.v2.model.config.FcDeviceInfo
-import com.topstep.fitcloud.sdk.v2.model.data.FcEcgMeasureEvent
+import com.topstep.wearkit.apis.exception.WKUnsupportedException
 import com.topstep.wearkit.apis.model.core.WKConnectorState
+import com.topstep.wearkit.base.model.data.EcgMeasureEvent
 import com.topstep.wearkit.sample.MyApplication
 import com.topstep.wearkit.sample.R
 import com.topstep.wearkit.sample.data.ecg.EcgMeasureSession
@@ -27,7 +26,7 @@ import timber.log.Timber
 import java.util.concurrent.TimeoutException
 
 /**
- * 心电测量页（对齐 Flywear 交互原型：指标 / 波形 / 导联提示 / 进度 / 完成与失败）。
+ * 心电测量页（通过统一 [com.topstep.wearkit.apis.ability.data.WKEcgAbility] 支持新/老心电协议）。
  */
 @SuppressLint("CheckResult")
 class EcgMeasureActivity : BaseActivity() {
@@ -71,20 +70,16 @@ class EcgMeasureActivity : BaseActivity() {
     }
 
     private fun startMeasure() {
-        val fc = (wearKit.getRawSDK() as? FcSDK)
-        if (fc == null) {
-            toast(R.string.ecg_measure_need_fc)
-            finish()
-            return
-        }
         if (wearKit.connector.getConnectorState() != WKConnectorState.CONNECTED) {
             enterStartFailed(getString(R.string.ecg_measure_not_connected))
             return
         }
-        if (!fc.connector.configFeature().getDeviceInfo().isSupportFeature(FcDeviceInfo.Feature.ECG_MEASURE)) {
+        val ecgAbility = wearKit.ecgAbility
+        if (!ecgAbility.compat.isSupportMeasure()) {
             enterStartFailed(getString(R.string.ecg_measure_unsupported))
             return
         }
+        Timber.i("startMeasure isLegacy=%s", ecgAbility.compat.isLegacy())
 
         measureDisposable?.dispose()
         finished = false
@@ -98,16 +93,18 @@ class EcgMeasureActivity : BaseActivity() {
         resetUiForMeasuring()
         window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
 
-        measureDisposable = fc.connector.dataFeature().openEcgMeasure()
+        measureDisposable = ecgAbility.measureRealtime()
             .observeOn(AndroidSchedulers.mainThread())
-            .subscribe({ event: FcEcgMeasureEvent ->
+            .subscribe({ event: EcgMeasureEvent ->
                 handleEvent(event)
             }, { error: Throwable ->
                 Timber.w(error)
                 val message = when (error) {
+                    is WKUnsupportedException,
+                    is FcUnSupportFeatureException,
+                        -> getString(R.string.ecg_measure_unsupported)
                     is FcEcgStartFailedException -> getString(R.string.ecg_measure_start_failed)
                     is FcSyncBusyException -> getString(R.string.ecg_measure_busy)
-                    is FcUnSupportFeatureException -> getString(R.string.ecg_measure_unsupported)
                     is TimeoutException -> getString(R.string.ecg_measure_timeout)
                     else -> error.message ?: getString(R.string.ecg_measure_start_failed)
                 }
@@ -134,27 +131,27 @@ class EcgMeasureActivity : BaseActivity() {
         viewBind.tvSpec.text = getString(R.string.ecg_measure_spec, 250)
     }
 
-    private fun handleEvent(event: FcEcgMeasureEvent) {
+    private fun handleEvent(event: EcgMeasureEvent) {
         session?.onEvent(event)
         when (event) {
-            is FcEcgMeasureEvent.Started -> {
+            is EcgMeasureEvent.Started -> {
                 viewBind.ecgWaveform.setSamplingRate(event.samplingRate)
                 viewBind.tvDuration.text = getString(R.string.ecg_measure_duration, event.expectedDurationSec)
                 viewBind.tvSpec.text = getString(R.string.ecg_measure_spec, event.samplingRate)
             }
-            is FcEcgMeasureEvent.Waveform -> {
+            is EcgMeasureEvent.Waveform -> {
                 if (!finished) {
                     viewBind.ecgWaveform.setFlatLine(!leadContacted)
                     viewBind.ecgWaveform.appendSamples(event.samples)
                 }
             }
-            is FcEcgMeasureEvent.LeadContact -> {
+            is EcgMeasureEvent.LeadContact -> {
                 leadContacted = event.contacted
                 viewBind.ecgWaveform.setFlatLine(!event.contacted)
                 viewBind.tvLeadHint.visibility = if (event.contacted) View.GONE else View.VISIBLE
                 viewBind.layoutKpi.alpha = if (event.contacted) 1f else 0.34f
             }
-            is FcEcgMeasureEvent.Metrics -> {
+            is EcgMeasureEvent.Metrics -> {
                 event.heartRate?.let { hr ->
                     displayHr = hr.takeIf { it > 0 }
                     bindMetric(viewBind.tvHr, displayHr)
@@ -168,18 +165,18 @@ class EcgMeasureActivity : BaseActivity() {
                     bindMetric(viewBind.tvRmssd, displayRmssd)
                 }
             }
-            is FcEcgMeasureEvent.Progress -> {
+            is EcgMeasureEvent.Progress -> {
                 viewBind.progressMeasure.progress = event.percent.coerceIn(0, 100)
             }
-            is FcEcgMeasureEvent.Completed -> {
+            is EcgMeasureEvent.Completed -> {
                 finished = true
                 window.clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
                 viewBind.progressMeasure.progress = 100
-                enterDoneState()
                 saveReport()
+                enterDoneState(hasReport = lastReportId != null)
                 showCompletedDialog()
             }
-            is FcEcgMeasureEvent.Failed -> {
+            is EcgMeasureEvent.Failed -> {
                 finished = true
                 window.clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
                 showFailedDialog()
@@ -203,10 +200,10 @@ class EcgMeasureActivity : BaseActivity() {
         toast(message)
     }
 
-    private fun enterDoneState() {
+    private fun enterDoneState(hasReport: Boolean) {
         viewBind.progressMeasure.visibility = View.GONE
         viewBind.btnRetry.visibility = View.VISIBLE
-        viewBind.btnViewReport.visibility = View.VISIBLE
+        viewBind.btnViewReport.visibility = if (hasReport) View.VISIBLE else View.INVISIBLE
         viewBind.tvDuration.visibility = View.GONE
         viewBind.tvLeadHint.visibility = View.GONE
         viewBind.layoutKpi.alpha = 1f
@@ -226,14 +223,16 @@ class EcgMeasureActivity : BaseActivity() {
     }
 
     private fun showCompletedDialog() {
-        MaterialAlertDialogBuilder(this)
+        val builder = MaterialAlertDialogBuilder(this)
             .setTitle(R.string.ecg_measure_done_title)
             .setMessage(R.string.ecg_measure_done_msg)
-            .setPositiveButton(R.string.ecg_measure_view_report) { _, _ ->
+            .setNegativeButton(R.string.ecg_measure_cancel, null)
+        if (lastReportId != null) {
+            builder.setPositiveButton(R.string.ecg_measure_view_report) { _, _ ->
                 toast(getString(R.string.ecg_measure_report_saved, lastReportId.orEmpty()))
             }
-            .setNegativeButton(R.string.ecg_measure_cancel, null)
-            .show()
+        }
+        builder.show()
     }
 
     private fun showFailedDialog() {

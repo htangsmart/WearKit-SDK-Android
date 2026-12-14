@@ -354,6 +354,7 @@ The WearKit sample’s `ACCESS_COARSE_LOCATION` / `ACCESS_FINE_LOCATION` setup d
 | Data | `temperatureAbility` | Body-temperature measure / monitor |
 | Data | `sportAbility` | Device sport state (in sport / type) |
 | Data | `sleepAbility` | Sleep-related device messages (e.g. sleep started) |
+| Data | `ecgAbility` | Realtime ECG measurement (new & legacy ECG protocols) |
 | File | `musicAbility` | Music file push (.mp3 only) |
 | File | `eBookAbility` | E-book push (text/plain) |
 | File | `albumAbility` | Image push |
@@ -541,6 +542,10 @@ Per-ability differences:
   ```
 - **WKSportAbility — sport state**: `requestSportState()/observeSportState()` (in sport / sport type); `compat.isSupportSportState()`
 - **WKSleepAbility — sleep messages**: now `deviceAbility.observeMessage()` with `WKMessage.Type.SLEEP_START` (device reports that sleep measurement / sleep mode has started; `data` is null). `observeSleepMessage()` is deprecated. Emission depends on device/adapter; unsupported adapters never emit
+- **WKEcgAbility — realtime ECG measurement**:
+  - Use `compat.isSupport()` / `compat.isSupportMeasure()` to check whether ECG is supported (returns `true` for both legacy and new ECG); use `compat.isLegacy()` to distinguish the new 55 AA protocol (`false`) from legacy compatibility mode (`true`)
+  - `measureRealtime(suggestSamplingRateHz = 0, suggestDurationSec = 0) : Observable<EcgMeasureEvent>` starts a realtime ECG session (disposing mid-session sends stop); emits `WKUnsupportedException` if unsupported
+  - Match events against `EcgMeasureEvent` subclasses (`Started` / `Waveform` / `LeadContact` / `Metrics` / `Progress` / `Completed` / `Failed`): under the new protocol `Waveform.samples` are signed µV and `Completed.summary` is always non-null; under legacy compatibility mode `Waveform.samples` are 2-byte unsigned ADC values, lead contact is simulated with no realtime metrics, and `Completed.summary` is null
 
 <a id="4-4-file"></a>
 
@@ -708,19 +713,31 @@ Historical health / sport data is synced via `deviceAbility` using a **time prov
 ```kotlin
 val timeProvider = SyncTimeProviderIncremental(context, "sync_time", deviceAddress)
 deviceAbility.syncData(timeProvider, WKSyncData.Type.ACTIVITY, WKSyncData.Type.HEART_RATE, ...)
-    .subscribe { syncData ->  // WKSyncData: dispatch by type
+    .observeOn(AndroidSchedulers.mainThread(), true) // delayError = true prevents dropping earlier buffered items if a later type errors
+    .subscribe({ syncData ->  // WKSyncData: dispatch by type
         when (syncData.type) {
             WKSyncData.Type.ACTIVITY -> { /* save locally */ }
             WKSyncData.Type.HEART_RATE -> { /* save locally */ }
+            WKSyncData.Type.ECG -> {
+                syncData.toEcg()?.forEach { record ->
+                    // record.items: waveform samples (signed µV for new ECG, 2-byte unsigned ADC for legacy ECG)
+                    // For new ECG (record.raw != null), call record.parseDetail() or WKEcgParser.parse(raw) for full summary & timelines
+                    val detail = record.parseDetail()
+                }
+            }
         }
         timeProvider.onItemSyncSuccess(syncData)
-    }
+    }, { error ->
+        /* handle sync error */
+    })
 ```
 
+- When switching threads downstream, prefer `.observeOn(scheduler, true)` (`delayError = true`) so an error in a later sync type does not flush buffered earlier `WKSyncData` emissions before the consumer processes them
 - Call `onItemSyncSuccess` only after that item is saved locally, so the next sync continues from the new time. Do not call it when the save fails. Callbacks with no data are ignored. `SyncTimeProviderWholeDay` needs the same call; its range runs from 00:00:00 on the calendar day of the last sync through now, which suits daily aggregates such as sleep
 - A custom `WKSyncTimeProvider` only implements `getRange` and has no `onItemSyncSuccess`. Its next start is whatever `getRange` returns
 - `getSyncTypes()` returns types the device supports; `observeSyncState()` observes sync state
-- Model classes: `WKSleepItem/WKSleepSegment/WKActivityItem/WKHRVDaily/WKSportRecord...`
+- Model classes: `WKSleepItem/WKSleepSegment/WKActivityItem/WKHRVDaily/WKSportRecord/WKEcgRecord...`
+- Historical ECG (`WKSyncData.Type.ECG`): supports both legacy and new 55 AA ECG; `toEcg()` returns `List<WKEcgRecord>`. When `raw != null` (new ECG), call `record.parseDetail()` or `WKEcgParser.parse(raw)` for the full `EcgDetail` (`EcgSummary`, waveforms with `reliable` flag, lead contact and metrics timelines); legacy ECG has `raw == null`. With a custom `WKSyncTimeProvider`, advance the ECG cursor to `maxOf(saved, maxTimestampSeconds)` without adding `+1`; the built-in `SyncTimeProviderIncremental` / `SyncTimeProviderWholeDay` already do this
 - Sport tracks: when a FitCloud device supports GPS, `WKSportRecord.gpsItems` carries the track (a list of `WKSportGpsItem`, raw WGS84 coordinates, not corrected by any map service); it is null when there is no track. Tracks are delivered with SPORT; there is no separate GPS type. `gpsItems` is excluded from `equals` / `hashCode` / `copy()`, so carry it over yourself after `copy()`
 - Repeated delivery: when a track arrives after its sport summary, the SPORT result delivers that already-delivered sport again (possibly earlier than this sync range). The host App should overwrite by device address and `timestampSeconds` instead of treating it as a new record
 - With a custom `WKSyncTimeProvider`, the next SPORT sync start should be the larger of the saved value and the largest `endTimestampSeconds` in this result, not simply the last item, otherwise the sync time may move backward; the built-in `SyncTimeProviderIncremental` / `SyncTimeProviderWholeDay` already do this
