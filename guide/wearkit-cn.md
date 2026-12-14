@@ -693,7 +693,7 @@ heartRateAbility.compat.isSupportMonitorConfig()  // 是否支持自动监测配
 - **B2b**：`hsdAbility` + `titanAbility` + `ugreenAbility` 子能力入口
 - **HsdAbility（家长管控/教育定制场景）**：`setIceLabels`（快捷联系人标签）/`setParentalMode`/`requestParentalMode`（家长模式）/`setClassRoomMode`/`requestClassRoomMode`（课堂模式）/`setTasks`/`requestTasks`/`exchangeTaskReward`（任务与奖励）/`setHabits`/`requestHabits`（习惯）/`requestAppUsageInfo`/`requestGameUsageInfo`/`resetUsageInfo`（使用统计）/`setGameRankingTrends`（游戏排行）；compat 对应 isSupport 系列 + `getTaskMaxNumber()/getHabitMaxNumber()`
 - **TitanAbility（二维码）**：`requestQrCode()`/`setQrCode(map)`（`map` 为期望完整列表，未包含的项会删除）；新增/删除自定义项用 `FixedHashMap.putUnLimit` / `removeUnLimit`（`put`/`remove` 对缺席 key 会抛错）；空 value 表示清空或移除；`compat.isSupportQrCode()`
-- **UGreenAbility**：`clearDanMu(type)` / `addDanMu(items)`（空列表不发包；弹幕颜色用 `UGreenDanMu.colorIndex` 选择设备内置色（0..255，不传为 0）；设备忽略 `color`，`color` 已废弃）；`requestConfig()` / `setConfig(UGreenConfig)`；`setPlayerBackground(uri)`（播放器背景图，进度 0–100；先等它完成，再 `setConfig` 且 `lyricTheme` 为 0）；`compat.isSupportDanMu()`
+- **UGreenAbility**：`clearDanMu(type)`（`UGreenDanMu.Clear.ALL / MINE / FRIEND`）/ `deleteDanMu(index)`（按 `requestDanMu()` 返回顺序删除单条，`0..127`）/ `addDanMu(items)`（空列表不发包）/ `requestDanMu()`；`requestConfig()` / `setConfig(UGreenConfig)`（全局弹幕颜色用 `UGreenConfig.danMuColorIndex`，0..255）；`setPlayerBackground(uri)`（播放器背景图，进度 0–100；先等它完成，再 `setConfig` 且 `lyricTheme` 为 0）；`compat.isSupportDanMu()`
 
 ---
 

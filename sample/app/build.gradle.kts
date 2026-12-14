@@ -155,7 +155,7 @@ afterEvaluate {
 
 dependencies {
     //WearKit Required
-    val wearkitVersion = "3.0.3.1-UGREEN-SNAPSHOT"
+    val wearkitVersion = "3.0.3.2-UGREEN-SNAPSHOT"
     val wearkitChanging = wearkitVersion.contains("SNAPSHOT")
     if (isDeveloperEnvironment()) {
         //For developer environment, use remote dependencies

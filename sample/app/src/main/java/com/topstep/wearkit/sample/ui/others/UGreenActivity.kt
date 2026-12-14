@@ -78,10 +78,11 @@ class UGreenActivity : BaseActivity() {
         viewBind.itemUgreenAddFriend.clickTrigger {
             addUGreenDanMu(UGreenDanMu.Type.FRIEND)
         }
+        viewBind.itemUgreenRequestDanmu.clickTrigger {
+            requestUGreenDanMu()
+        }
         viewBind.itemUgreenClearAll.clickTrigger {
-            executeDanMu("Clear all danmu") {
-                wearKit.b2b.ugreenAbility.clearDanMu(UGreenDanMu.Clear.ALL)
-            }
+            clearUGreenDanMuDialog()
         }
 
         viewBind.itemRequestConfig.clickTrigger {
@@ -154,6 +155,19 @@ class UGreenActivity : BaseActivity() {
                         } else {
                             updateConfig(config.copy(lyricTheme = which), "Lyric theme")
                         }
+                    }
+                    .show()
+            }
+        }
+        viewBind.itemDanmuColorIndex.clickTrigger {
+            withCurrentConfig { config ->
+                val items = arrayOf("0", "1", "2", "3", "4", "5")
+                val checked = if (config.danMuColorIndex in items.indices) config.danMuColorIndex else -1
+                MaterialAlertDialogBuilder(this)
+                    .setTitle("DanMu Color Index")
+                    .setSingleChoiceItems(items, checked) { dialog, which ->
+                        dialog.dismiss()
+                        updateConfig(config.copy(danMuColorIndex = which), "DanMu color index")
                     }
                     .show()
             }
@@ -332,22 +346,65 @@ class UGreenActivity : BaseActivity() {
             .setView(dialogBinding.root)
             .setNegativeButton(android.R.string.cancel, null)
             .setPositiveButton(android.R.string.ok) { _, _ ->
-                val colorIndex = when (dialogBinding.groupColorIndex.checkedRadioButtonId) {
-                    R.id.color_index_1 -> 1
-                    R.id.color_index_2 -> 2
-                    else -> 0
-                }
                 val item = UGreenDanMu(
                     type = type,
                     text = dialogBinding.editDanmuText.text?.toString().orEmpty(),
                     fontSizePx = 32,
                     animation = if (isMine) UGreenDanMu.Animation.HEART else UGreenDanMu.Animation.NONE,
                     walkSpeedPxPerSec = 60,
-                    colorIndex = colorIndex,
                 )
                 val successMsg = if (isMine) "Add mine danmu" else "Add friend danmu"
                 executeDanMu(successMsg) {
                     wearKit.b2b.ugreenAbility.addDanMu(listOf(item))
+                }
+            }
+            .show()
+    }
+
+    private fun requestUGreenDanMu() {
+        if (!wearKit.b2b.ugreenAbility.compat.isSupportDanMu()) {
+            toast(R.string.tip_un_support)
+            return
+        }
+        disposable?.dispose()
+        disposable = wearKit.b2b.ugreenAbility.requestDanMu()
+            .observeOn(AndroidSchedulers.mainThread())
+            .subscribe({ list ->
+                if (list.isEmpty()) {
+                    toast("Empty danmu list")
+                    return@subscribe
+                }
+                val labels = list.mapIndexed { index, item ->
+                    val role = if (item.type == UGreenDanMu.Type.MINE) "MINE" else "FRIEND"
+                    "[$index] ($role) ${item.text}"
+                }.toTypedArray()
+                MaterialAlertDialogBuilder(this)
+                    .setTitle("DanMu List (tap to delete)")
+                    .setItems(labels) { _, which ->
+                        executeDanMu("Delete danmu #$which") {
+                            wearKit.b2b.ugreenAbility.deleteDanMu(which)
+                        }
+                    }
+                    .setNegativeButton(android.R.string.cancel, null)
+                    .show()
+            }, {
+                Timber.w(it)
+                toast(it.stackTraceToString())
+            })
+    }
+
+    private fun clearUGreenDanMuDialog() {
+        val labels = arrayOf("Clear All", "Clear Mine", "Clear Friend")
+        val scopes = intArrayOf(
+            UGreenDanMu.Clear.ALL,
+            UGreenDanMu.Clear.MINE,
+            UGreenDanMu.Clear.FRIEND,
+        )
+        MaterialAlertDialogBuilder(this)
+            .setTitle("Clear DanMu")
+            .setItems(labels) { _, which ->
+                executeDanMu(labels[which]) {
+                    wearKit.b2b.ugreenAbility.clearDanMu(scopes[which])
                 }
             }
             .show()
@@ -432,8 +489,7 @@ class UGreenActivity : BaseActivity() {
             append("keyFunction=").append(key).append('\n')
             append("keepScreenOn=").append(pages).append('\n')
             append("lyricTheme=").append(config.lyricTheme).append('\n')
-            @Suppress("DEPRECATION")
-            append("lyricColor=#").append("%08X".format(config.lyricColor))
+            append("danMuColorIndex=").append(config.danMuColorIndex)
         }
     }
 

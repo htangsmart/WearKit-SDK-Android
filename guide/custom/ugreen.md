@@ -74,8 +74,8 @@ dependencies {
 
 使用 `wearkit.b2b.ugreenAbility`：
 
-- 弹幕：`clearDanMu(type)` / `addDanMu(items)`（空列表不发包；颜色用 `UGreenDanMu.colorIndex` 选择设备内置色（0..255，不传为 0）；设备忽略 `color`，`color` 已废弃）/ `compat.isSupportDanMu()`；
-- 配置：`requestConfig()` / `setConfig(UGreenConfig)`；自定义模式先 `setPlayerBackground(uri)`（进度 0–100）并等待完成，再 `setConfig` 且 `lyricTheme` 为 0；
+- 弹幕：`clearDanMu(type)`（按范围清空：`UGreenDanMu.Clear.ALL / MINE / FRIEND`）/ `deleteDanMu(index)`（按 `requestDanMu()` 返回顺序删除单条，`0..127`）/ `addDanMu(items)`（空列表不发包）/ `requestDanMu()`（查询设备全量弹幕）/ `compat.isSupportDanMu()`；
+- 配置：`requestConfig()` / `setConfig(UGreenConfig)`（全局弹幕内置颜色序号通过 `UGreenConfig.danMuColorIndex`（`0..255`）设置）；自定义模式先 `setPlayerBackground(uri)`（进度 0–100）并等待完成，再 `setConfig` 且 `lyricTheme` 为 0；
 
 ### 3.6 OTA 固件升级
 
@@ -164,5 +164,16 @@ sample_2026_12_03
 * 解决上次遗留问题："使用耳机或设备拾音时，可能会丢失前一两个字"
 * UGreenActivity里修改关于弹幕颜色示例
 * UGreenActivity里修改关于播放器自定义主题示例
+
+### 2026/12/14
+wearkit:3.0.3.2-UGREEN-SNAPSHOT
+* UGreenAbility 增加 deleteDanMu 方法，根据 index 序号删除某条弹幕
+* UGreenAbility 增加 requestDanMu 方法，获取所有弹幕
+* UGreenDanMu 删除无用的 color 和 colorIndex 字段
+* UGreenConfig 删除无用的 lyricColor 字段，增加 danMuColorIndex 字段
+
+sample_2026_12_14
+* UGreenActivity里修改关于弹幕颜色示例
+* UGreenActivity里添加请求弹幕删除弹幕示例
 
 ---

@@ -30,9 +30,14 @@
                 app:preferenceTitle="Add Friend DanMu"/>
 
             <com.github.kilnn.tool.widget.item.PreferenceItem
+                android:id="@+id/item_ugreen_request_danmu"
+                style="@style/Widget.Sample.PreferenceView.Item"
+                app:preferenceTitle="Request / Delete DanMu"/>
+
+            <com.github.kilnn.tool.widget.item.PreferenceItem
                 android:id="@+id/item_ugreen_clear_all"
                 style="@style/Widget.Sample.PreferenceView.Item"
-                app:preferenceTitle="Clear All"/>
+                app:preferenceTitle="Clear DanMu"/>
 
         </LinearLayout>
 
@@ -79,6 +84,11 @@
                 android:id="@+id/item_lyric_theme"
                 style="@style/Widget.Sample.PreferenceView.Item"
                 app:preferenceTitle="Lyric Theme"/>
+
+            <com.github.kilnn.tool.widget.item.PreferenceItem
+                android:id="@+id/item_danmu_color_index"
+                style="@style/Widget.Sample.PreferenceView.Item"
+                app:preferenceTitle="DanMu Color Index"/>
 
         </LinearLayout>
 
