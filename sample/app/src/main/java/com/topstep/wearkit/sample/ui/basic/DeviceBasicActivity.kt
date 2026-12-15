@@ -46,6 +46,18 @@ class DeviceBasicActivity : BaseActivity() {
                 Timber.w(it)
             })
 
+        //Unbind
+        viewBind.btnUnbind.clickTrigger {
+            wearKit.connector.clear(true)
+                .observeOn(AndroidSchedulers.mainThread())
+                .subscribe({
+                    finish()
+                }, {
+                    Timber.w(it)
+                    toast(R.string.tip_failed)
+                })
+        }
+
         // Device shutdown
         viewBind.btnShutdown.clickTrigger {
             wearKit.deviceAbility.shutdown()
