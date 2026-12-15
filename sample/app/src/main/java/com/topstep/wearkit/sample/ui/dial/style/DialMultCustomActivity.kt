@@ -21,7 +21,6 @@ import com.topstep.wearkit.apis.model.dial.WKDialQuality
 import com.topstep.wearkit.apis.model.dial.WKDialStyleConstraint
 import com.topstep.wearkit.apis.model.dial.WKDialStyleResources
 import com.topstep.wearkit.sample.MyApplication
-import com.topstep.wearkit.sample.MyDialStyleProvider
 import com.topstep.wearkit.sample.R
 import com.topstep.wearkit.sample.databinding.ActivityDialMultCustomBinding
 import com.topstep.wearkit.sample.files.AppFiles
@@ -138,15 +137,7 @@ class DialMultCustomActivity : GetPhotoVideoActivity(), SelectIntDialogFragment.
     }
 
     private fun getDialStyleResources(): Single<WKDialStyleResources> {
-        val deviceInfo = wearKit.deviceAbility.getDeviceInfo()
-        return MyDialStyleProvider.getResources(deviceInfo).flatMap {
-            val value = it.value
-            if (value == null) {
-                wearKit.dialStyleAbility.requestCloudDialStyleResources()
-            } else {
-                Single.just(value)
-            }
-        }
+        return wearKit.dialStyleAbility.requestCloudDialStyleResources()
     }
 
     private fun createAndInstall(quality: WKDialQuality, spaceIndex: Int?) {

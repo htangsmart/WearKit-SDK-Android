@@ -3,6 +3,7 @@ package com.topstep.wearkit.sample
 import android.net.Uri
 import com.topstep.wearkit.apis.model.config.WKDeviceInfo
 import com.topstep.wearkit.apis.model.core.WKDeviceType
+import com.topstep.wearkit.apis.model.dial.BaseDialStyleResources
 import com.topstep.wearkit.apis.model.dial.FitCloudDialStyleResources
 import com.topstep.wearkit.apis.model.dial.ShenJuDialStyleResources
 import com.topstep.wearkit.apis.model.dial.WKDialStyleResources
@@ -45,6 +46,10 @@ object MyDialStyleProvider {
         } else if (deviceInfo.type == WKDeviceType.SHEN_JU) {
             if (deviceInfo.model == "OSW-802N") {
                 return Single.just(Optional(forDeviceOSW802N()))
+            }
+        } else if (deviceInfo.type == WKDeviceType.PROTO_TB) {
+            if (deviceInfo.model == "0000620C") {
+                return Single.just(Optional(forDeviceM08()))
             }
         }
         //Others,provide null to use default resources provide by SDK
@@ -128,6 +133,24 @@ object MyDialStyleProvider {
                 images = images, templates = templates,
             )
         }
+    }
+
+    private fun forDeviceM08(): WKDialStyleResources {
+        val baseUrl = "file:///android_asset/dial/style/M08"
+        val images = listOf(
+            Uri.parse("$baseUrl/style1.png"),
+            Uri.parse("$baseUrl/style2.png"),
+            Uri.parse("$baseUrl/style3.png"),
+            Uri.parse("$baseUrl/style4.png"),
+            Uri.parse("$baseUrl/style5.png"),
+        )
+        val templates = listOf(
+            WKResources(uri = Uri.parse("$baseUrl/dial_burn.zip"), size = 16806),
+        )
+        return BaseDialStyleResources(
+            images = images, templates = templates,
+            styleWidth = 180, styleHeight = 105, paddingX = 20, paddingY = 20,
+        )
     }
 
 }
