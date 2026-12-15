@@ -133,7 +133,7 @@ class DialBaseCustomActivity : GetPhotoVideoActivity() {
                 style = WKDialStyleAbility.StyleConfig(
                     styleIndex = styleAdapter.selectPosition,
                     positionIndex = positionAdapter.selectPosition,
-                    colorTint = selectedColor,
+                    colorTint = if (constraint.allowColorTint) selectedColor else null,
                 ),
             ).apply {
                 this.quality = quality

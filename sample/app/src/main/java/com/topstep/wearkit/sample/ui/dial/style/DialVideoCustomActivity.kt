@@ -137,7 +137,7 @@ class DialVideoCustomActivity : GetPhotoVideoActivity(), SelectIntDialogFragment
         val constraint = styleConstraint ?: return
         if (!ensureVideoSelected()) return
         val startMs = SystemClock.elapsedRealtime()
-        subscribePack(wearKit.dialStyleAbility.createCustom(constraint, newCreateInput(quality))) { output ->
+        subscribePack(wearKit.dialStyleAbility.createCustom(constraint, newCreateInput(constraint, quality))) { output ->
             toastElapsed(startMs)
             installDial(output)
         }
@@ -149,7 +149,7 @@ class DialVideoCustomActivity : GetPhotoVideoActivity(), SelectIntDialogFragment
         val qualities = qualityLevels()
         val startMs = SystemClock.elapsedRealtime()
         subscribePack(
-            DialCreateLocalize.make(this, constraint, newCreateInput(qualities.first())).flatMap { local ->
+            DialCreateLocalize.make(this, constraint, newCreateInput(constraint, qualities.first())).flatMap { local ->
                 val sources = qualities.map { quality ->
                     wearKit.dialStyleAbility.createCustom(
                         local.constraint,
@@ -279,14 +279,14 @@ class DialVideoCustomActivity : GetPhotoVideoActivity(), SelectIntDialogFragment
         }
     }
 
-    private fun newCreateInput(quality: WKDialQuality): WKDialStyleAbility.CreateInput {
+    private fun newCreateInput(constraint: WKDialStyleConstraint, quality: WKDialQuality): WKDialStyleAbility.CreateInput {
         val uri = videoUri ?: error("videoUri required")
         return WKDialStyleAbility.CreateInput.video(
             backgroundUri = uri,
             style = WKDialStyleAbility.StyleConfig(
                 styleIndex = styleAdapter.selectPosition,
                 positionIndex = positionAdapter.selectPosition,
-                colorTint = selectedColor,
+                colorTint = if (constraint.allowColorTint) selectedColor else null,
             ),
             videoDurationMillis = videoDurationMillis,
         ).apply {

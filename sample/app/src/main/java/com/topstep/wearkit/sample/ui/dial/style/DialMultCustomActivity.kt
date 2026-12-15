@@ -162,7 +162,7 @@ class DialMultCustomActivity : GetPhotoVideoActivity(), SelectIntDialogFragment.
                     WKDialStyleAbility.StyleConfig(
                         styleIndex = it.styleIndex,
                         positionIndex = it.positionIndex,
-                        colorTint = it.colorTint,
+                        colorTint = if (constraint.allowColorTint) it.colorTint else null,
                     )
                 },
                 playIntervalMillis = playIntervalMillis,

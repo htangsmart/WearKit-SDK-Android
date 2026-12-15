@@ -272,7 +272,7 @@ class DialDanMuCustomActivity : BaseActivity() {
         val style = WKDialStyleAbility.StyleConfig(
             styleIndex = styleAdapter.selectPosition,
             positionIndex = positionAdapter.selectPosition,
-            colorTint = styleColorTint,
+            colorTint = if (constraint.allowColorTint) styleColorTint else null,
         )
         val disposable = Single.fromCallable {
             prepareDanMuInput(quality, style, items)
