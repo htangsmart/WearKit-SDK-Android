@@ -8,17 +8,23 @@ import com.topstep.wearkit.apis.ability.base.WKCameraAbility
 import com.topstep.wearkit.apis.model.message.WKCameraMessage
 import com.topstep.wearkit.sample.MyApplication
 import com.topstep.wearkit.sample.R
+import com.topstep.wearkit.sample.data.PreferencesStorage
 import com.topstep.wearkit.sample.databinding.ActivityDeviceBasicBinding
 import com.topstep.wearkit.sample.ui.alarm.AlarmActivity
 import com.topstep.wearkit.sample.ui.base.BaseActivity
 import com.topstep.wearkit.sample.ui.camera.CameraActivity
 import com.topstep.wearkit.sample.ui.contacts.ContactsHomeActivity
+import com.topstep.wearkit.sample.ui.imkit.SampleImKit
 import com.topstep.wearkit.sample.ui.notification.NotificationActivity
 import com.topstep.wearkit.sample.ui.remind.RemindActivity
 import com.topstep.wearkit.sample.utils.permission.PermissionHelper
 import io.reactivex.rxjava3.android.schedulers.AndroidSchedulers
+import io.reactivex.rxjava3.core.Completable
 import io.reactivex.rxjava3.disposables.Disposable
+import io.reactivex.rxjava3.subjects.CompletableSubject
 import timber.log.Timber
+import java.util.concurrent.TimeUnit
+import java.util.concurrent.atomic.AtomicBoolean
 
 class DeviceBasicActivity : BaseActivity() {
 
@@ -26,6 +32,8 @@ class DeviceBasicActivity : BaseActivity() {
     private lateinit var viewBind: ActivityDeviceBasicBinding
 
     private var observeCameraDisposable: Disposable? = null
+    private var unbindDisposable: Disposable? = null
+    private var resetDisposable: Disposable? = null
 
     @SuppressLint("CheckResult")
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -46,10 +54,25 @@ class DeviceBasicActivity : BaseActivity() {
                 Timber.w(it)
             })
 
-        //Unbind
+        //Unbind: notify IMKit before connector.clear(...) so the watch receives logout while connected.
         viewBind.btnUnbind.clickTrigger {
-            wearKit.connector.clear(true)
+            val oldAddress = currentDeviceAddress()
+            val wk = wearKit
+            viewBind.btnUnbind.isEnabled = false
+            unbindDisposable?.dispose()
+            unbindDisposable = runDetachAction(unbindInFlight) {
+                SampleImKit.unbound(oldAddress)
+                    .onErrorComplete {
+                        Timber.w(it, "IMKit unbound failed before clear")
+                        true
+                    }
+                    .observeOn(AndroidSchedulers.mainThread())
+                    .andThen(Completable.defer { wk.connector.clear(true).timeout(5, TimeUnit.SECONDS) })
+                    .observeOn(AndroidSchedulers.mainThread())
+                    .doOnError { wk.connector.close() }
+            }
                 .observeOn(AndroidSchedulers.mainThread())
+                .doOnTerminate { viewBind.btnUnbind.isEnabled = true }
                 .subscribe({
                     finish()
                 }, {
@@ -82,10 +105,25 @@ class DeviceBasicActivity : BaseActivity() {
                 })
         }
 
-        // Device reset
+        // Device reset: notify IMKit before deviceAbility.reset() and close connector afterwards.
         viewBind.btnReset.clickTrigger {
-            wearKit.deviceAbility.reset()
+            val oldAddress = currentDeviceAddress()
+            val wk = wearKit
+            viewBind.btnReset.isEnabled = false
+            resetDisposable?.dispose()
+            resetDisposable = runDetachAction(resetInFlight) {
+                SampleImKit.unbound(oldAddress)
+                    .onErrorComplete {
+                        Timber.w(it, "IMKit unbound failed before reset")
+                        true
+                    }
+                    .observeOn(AndroidSchedulers.mainThread())
+                    .andThen(Completable.defer { wk.deviceAbility.reset() })
+                    .observeOn(AndroidSchedulers.mainThread())
+                    .doOnComplete { wk.connector.close() }
+            }
                 .observeOn(AndroidSchedulers.mainThread())
+                .doOnTerminate { viewBind.btnReset.isEnabled = true }
                 .subscribe({
                     toast(R.string.tip_success)
                 }, {
@@ -187,6 +225,12 @@ class DeviceBasicActivity : BaseActivity() {
     override fun onDestroy() {
         super.onDestroy()
         observeCameraDisposable?.dispose()
+        unbindDisposable?.dispose()
+        resetDisposable?.dispose()
+    }
+
+    private fun currentDeviceAddress(): String? {
+        return wearKit.connector.getDevice()?.address ?: PreferencesStorage.getLastDevice()?.address
     }
 
     private fun startCamera() {
@@ -205,6 +249,44 @@ class DeviceBasicActivity : BaseActivity() {
         WKCameraAbility.TEST_FPS = fps.coerceIn(0, 120)
         WKCameraAbility.TEST_H264_BITRATE = if (bitrate <= 0) 0 else bitrate.coerceIn(100, 1000)
         WKCameraAbility.TEST_JPEG_QUALITY = quality.coerceIn(0, 100)
+    }
+
+    companion object {
+        private val unbindInFlight = AtomicBoolean(false)
+        private val resetInFlight = AtomicBoolean(false)
+
+        /**
+         * Runs an unbind/reset chain on an Activity-independent subscription so leaving the screen
+         * during IMKit's `unbound(address)` window cannot cancel `connector.clear()` or `reset()`.
+         */
+        @SuppressLint("CheckResult")
+        internal fun runDetachAction(
+            inFlight: AtomicBoolean,
+            action: () -> Completable,
+        ): Completable {
+            return Completable.defer {
+                if (!inFlight.compareAndSet(false, true)) {
+                    return@defer Completable.error(IllegalStateException("Operation already in progress"))
+                }
+                val result = CompletableSubject.create()
+                val upstream = try {
+                    action()
+                } catch (t: Throwable) {
+                    Completable.error(t)
+                }
+                upstream.subscribe(
+                    {
+                        inFlight.set(false)
+                        result.onComplete()
+                    },
+                    { err ->
+                        inFlight.set(false)
+                        result.onError(err)
+                    },
+                )
+                result.hide()
+            }
+        }
     }
 
 }

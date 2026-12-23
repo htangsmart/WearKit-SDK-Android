@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <!-- Optional on Android 13+ for displaying WhatsApp keep-alive foreground service status -->
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS"/>
+
+    <application>
+        <activity
+            android:name=".ui.imkit.ImKitDemoActivity"
+            android:exported="false"/>
+    </application>
+
+</manifest>

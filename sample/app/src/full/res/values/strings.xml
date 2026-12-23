@@ -1,0 +1,77 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="imkit_title">IMKit Demo</string>
+    <string name="imkit_section_overview">Overview &amp; Permissions</string>
+    <string name="imkit_section_platforms">Chat Platforms (Watch QR Login)</string>
+    <string name="imkit_section_global">Global Controls &amp; Lifecycle</string>
+    <string name="imkit_section_audio">Audio Processor (Runtime)</string>
+    <string name="imkit_section_builder">Builder Options &amp; Telegram Config</string>
+
+    <string name="imkit_request_post_notifications">Request POST_NOTIFICATIONS (Android 13+)</string>
+    <string name="imkit_notifications_granted">Notification permission granted</string>
+    <string name="imkit_notifications_denied">Notification permission denied</string>
+    <string name="imkit_notifications_not_required">Not required below Android 13</string>
+    <string name="imkit_suppressed_apps">Notification Gate Suppressed: %1$s</string>
+    <string name="imkit_suppressed_none">None</string>
+
+    <string name="imkit_pause">Pause</string>
+    <string name="imkit_resume">Resume</string>
+    <string name="imkit_logout">Logout</string>
+    <string name="imkit_get_state">Get State</string>
+    <string name="imkit_pause_all">Pause All</string>
+    <string name="imkit_resume_all">Resume All</string>
+    <string name="imkit_logout_all">Logout All</string>
+    <string name="imkit_unbind_current">Unbind Current Device</string>
+    <string name="imkit_unbind_no_address">No connected or saved device address</string>
+    <string name="imkit_unbind_hint">Full unbind / factory reset chains are also wired in DeviceBasicActivity.</string>
+
+    <string name="imkit_submit_password">Submit 2FA Password</string>
+    <string name="imkit_cancel_login">Cancel Login</string>
+    <string name="imkit_confirm_watch_logout">Confirm Watch Logout</string>
+    <string name="imkit_reject_watch_logout">Reject Watch Logout</string>
+    <string name="imkit_password_dialog_title">%1$s 2FA Password</string>
+    <string name="imkit_password_rejected_hint">Previous password was rejected. Please enter again.</string>
+    <string name="imkit_password_hint">Enter 2FA password</string>
+    <string name="imkit_password_empty">Password cannot be empty</string>
+
+    <string name="imkit_event_log_title">State Change Events (observeState replay=false)</string>
+    <string name="imkit_clear_log">Clear Log</string>
+    <string name="imkit_event_log_empty">No state changes yet</string>
+
+    <string name="imkit_user_id_label">Current IMKit userId: %1$s</string>
+    <string name="imkit_user_id_null">null (stopped)</string>
+    <string name="imkit_sync_user_manager">Sync UserManager</string>
+    <string name="imkit_switch_mock_user">Switch Mock User</string>
+    <string name="imkit_clear_user_id">setUserId(null)</string>
+    <string name="imkit_logout_clear_user">Logout + setUserId(null)</string>
+
+    <string name="imkit_language_label">Language: %1$s</string>
+    <string name="imkit_language_system">Follow System (null)</string>
+    <string name="imkit_select_language">Select Language</string>
+    <string name="imkit_language_custom">Custom BCP-47 tag…</string>
+    <string name="imkit_language_custom_hint">e.g. zh-Hant-TW, ja-JP</string>
+
+    <string name="imkit_audio_processor_switch">Enable Sample WKAudioProcessor</string>
+    <string name="imkit_audio_capture_none">Last capture: none yet</string>
+    <string name="imkit_audio_capture_summary">Last capture: %1$s | samples=%2$d | peak=%3$d | %4$s</string>
+
+    <string name="imkit_stt_label">Speech Recognizer (Builder)</string>
+    <string name="imkit_stt_zipformer">Zipformer (Offline CN/EN)</string>
+    <string name="imkit_stt_system">SystemSpeechRecognizer (API 33+)</string>
+    <string name="imkit_stt_chained">Chained (Zipformer → System)</string>
+    <string name="imkit_stt_custom">Custom Demo WKSpeechRecognizer</string>
+
+    <string name="imkit_suppress_notifications_switch">suppressOfficialNotifications</string>
+    <string name="imkit_authorization_ui_switch">Built-in authorizationUi (off = custom UI)</string>
+    <string name="imkit_telegram_api_id_hint">Telegram apiId (placeholder: 0)</string>
+    <string name="imkit_telegram_api_hash_hint">Telegram apiHash (32-char hex)</string>
+    <string name="imkit_telegram_placeholder_hint">Demo uses placeholder Telegram credentials. To run Telegram end-to-end, fill in your own Telegram apiId/apiHash and change applicationId to your real package name.</string>
+    <string name="imkit_apply_rebuild">Apply &amp; Rebuild ChatManager</string>
+    <string name="imkit_rebuild_note">Demo-only rebuild (uses foregroundActivity). Production apps build ChatManager once in Application.onCreate() and never call close() on page exit.</string>
+    <string name="imkit_rebuild_success">ChatManager rebuilt</string>
+    <string name="imkit_device_info">Device: %1$s | State: %2$s</string>
+    <string name="imkit_telegram_note_placeholder">Not registered: placeholder credentials. Fill in your own Telegram apiId/apiHash and real app package name to test Telegram.</string>
+    <string name="imkit_telegram_note_invalid">Not registered: invalid Telegram credentials (apiId must be a positive integer and apiHash must be a 32-char hex string).</string>
+    <string name="imkit_invalid_api_id">Telegram apiId must be a positive integer</string>
+    <string name="imkit_invalid_api_hash">Telegram apiHash must be a 32-character hex string</string>
+</resources>

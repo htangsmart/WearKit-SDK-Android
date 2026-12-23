@@ -12,6 +12,13 @@ kotlin {
     jvmToolchain(8)
 }
 
+// Keep Kotlin bytecode on Java 8 while running JVM unit tests on JDK 17 (required by AGP 8 / compileSdk 34+ test classpath).
+tasks.withType<Test>().configureEach {
+    javaLauncher.set(javaToolchains.launcherFor {
+        languageVersion.set(JavaLanguageVersion.of(17))
+    })
+}
+
 // 从主仓库 secrets/aikit.local.properties 读取调试参数，避免写入会公开的子仓
 val aikitLocalProps = loadAikitLocalProperties()
 
@@ -106,6 +113,13 @@ android {
     configurations.configureEach {
         resolutionStrategy.cacheChangingModulesFor(0, TimeUnit.SECONDS)
         resolutionStrategy.cacheDynamicVersionsFor(0, TimeUnit.SECONDS)
+        if (!isDeveloperEnvironment()) {
+            // Unify transitive WearKit dependencies from remote IMKit AARs with local project modules.
+            resolutionStrategy.dependencySubstitution {
+                substitute(module("com.topstep.wearkit:sdk-apis")).using(project(":sdk-apis"))
+                substitute(module("com.topstep.wearkit:sdk-base")).using(project(":sdk-base"))
+            }
+        }
     }
 }
 
@@ -155,7 +169,7 @@ afterEvaluate {
 
 dependencies {
     //WearKit Required
-    val wearkitVersion = "3.0.3.2-UGREEN-SNAPSHOT"
+    val wearkitVersion = "3.0.3.2-CHAT-SNAPSHOT"
     val wearkitChanging = wearkitVersion.contains("SNAPSHOT")
     if (isDeveloperEnvironment()) {
         //For developer environment, use remote dependencies
@@ -255,6 +269,18 @@ dependencies {
 
     implementation(libs.kilnn.wheelview)
     implementation("com.huawei.hms:scanplus:2.12.0.301")
+
+    // IMKit (full flavor only; excluded from lite to avoid APK size bloat)
+    val imkitVersion = "2.1.0-SNAPSHOT"
+    val imkitChanging = imkitVersion.contains("SNAPSHOT")
+    val offlineSttVersion = "2.1.0-SNAPSHOT"
+    val offlineSttChanging = offlineSttVersion.contains("SNAPSHOT")
+    "fullImplementation"("com.topstep.imkit:whatsapp-client:$imkitVersion") { isChanging = imkitChanging }
+    "fullImplementation"("com.topstep.imkit:telegram-client:$imkitVersion") { isChanging = imkitChanging }
+    "fullImplementation"("com.topstep.imkit:max-client:$imkitVersion") { isChanging = imkitChanging }
+    "fullImplementation"("com.topstep.imkit:offlinestt-zipformer:$offlineSttVersion") { isChanging = offlineSttChanging }
+    // Optional multilingual offline STT (large model; enable on demand)
+    // "fullImplementation"("com.topstep.imkit:offlinestt-whisper:$offlineSttVersion") { isChanging = offlineSttChanging }
 }
 
 fun isDeveloperEnvironment(): Boolean {

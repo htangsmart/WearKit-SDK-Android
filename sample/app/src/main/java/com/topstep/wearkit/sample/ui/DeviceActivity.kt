@@ -27,6 +27,7 @@ import com.topstep.wearkit.sample.ui.dial.style.DialMultCustomActivity
 import com.topstep.wearkit.sample.ui.dial.style.DialVideoCustomActivity
 import com.topstep.wearkit.sample.ui.discovery.ScannerHelper
 import com.topstep.wearkit.sample.ui.game.GamePushActivity
+import com.topstep.wearkit.sample.ui.imkit.SampleImKit
 import com.topstep.wearkit.sample.ui.measure.MeasureActivity
 import com.topstep.wearkit.sample.ui.music.MediaControlActivity
 import com.topstep.wearkit.sample.ui.music.MusicActivity
@@ -235,6 +236,10 @@ class DeviceActivity : BaseActivity() {
 
         viewBind.itemSpeechAi.clickTrigger {
             showSpeechAiDialog()
+        }
+
+        viewBind.itemImkit.clickTrigger {
+            SampleImKit.openDemo(this)
         }
     }
 

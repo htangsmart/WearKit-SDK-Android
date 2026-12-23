@@ -150,6 +150,11 @@
                 style="@style/Widget.Sample.PreferenceView.Item.Text"
                 app:preferenceTitle="Speech+Ai"/>
 
+            <com.github.kilnn.tool.widget.item.PreferenceItem
+                android:id="@+id/item_imkit"
+                style="@style/Widget.Sample.PreferenceView.Item.Text"
+                app:preferenceTitle="IMKit"/>
+
         </LinearLayout>
 
     </LinearLayout>

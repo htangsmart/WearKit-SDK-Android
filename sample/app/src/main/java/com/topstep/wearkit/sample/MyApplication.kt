@@ -10,6 +10,7 @@ import com.topstep.wearkit.prototb.apis.PbSDK
 import com.topstep.wearkit.sample.data.PreferencesStorage
 import com.topstep.wearkit.sample.location.SampleLocationProvider
 import com.topstep.wearkit.sample.ui.ai.SpeechAiManager
+import com.topstep.wearkit.sample.ui.imkit.SampleImKit
 import com.topstep.wearkit.sample.ui.music.MyMediaController
 import com.topstep.wearkit.sample.utils.log.AppLogger
 import com.topstep.wearkit.sample.utils.log.MyCrashHandler
@@ -55,6 +56,9 @@ class MyApplication : MultiDexApplication() {
         PreferencesStorage.init(this)
         // Minimum WearKit setup. See wearKitInit.
         wearKit = wearKitInit(this, rxBleClient)
+
+        // Optional IMKit setup (active in full flavor, no-op in lite flavor).
+        SampleImKit.init(this, wearKit)
 
         // Optional. EPO / device-requested GPS before UI is ready. Not required for scan/connect.
         wearKit.locationMapAbility.setLocation(SampleLocationProvider(this))

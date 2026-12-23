@@ -1,0 +1,77 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="imkit_title">IMKit 演示</string>
+    <string name="imkit_section_overview">总览与权限</string>
+    <string name="imkit_section_platforms">聊天平台（手表端发起扫码）</string>
+    <string name="imkit_section_global">全局控制与生命周期</string>
+    <string name="imkit_section_audio">音频前处理（运行时生效）</string>
+    <string name="imkit_section_builder">Builder 配置与 Telegram 凭据</string>
+
+    <string name="imkit_request_post_notifications">申请通知权限 POST_NOTIFICATIONS (Android 13+)</string>
+    <string name="imkit_notifications_granted">通知权限已授予</string>
+    <string name="imkit_notifications_denied">通知权限被拒绝</string>
+    <string name="imkit_notifications_not_required">Android 13 以下无需申请</string>
+    <string name="imkit_suppressed_apps">官方通知抑制中：%1$s</string>
+    <string name="imkit_suppressed_none">无</string>
+
+    <string name="imkit_pause">暂停</string>
+    <string name="imkit_resume">恢复</string>
+    <string name="imkit_logout">退出账号</string>
+    <string name="imkit_get_state">读取状态</string>
+    <string name="imkit_pause_all">全部暂停</string>
+    <string name="imkit_resume_all">全部恢复</string>
+    <string name="imkit_logout_all">全部退出</string>
+    <string name="imkit_unbind_current">测试解绑当前设备</string>
+    <string name="imkit_unbind_no_address">未找到已连接或已保存的设备地址</string>
+    <string name="imkit_unbind_hint">完整解绑与恢复出厂流程已串联在 DeviceBasicActivity 中。</string>
+
+    <string name="imkit_submit_password">提交两步验证密码</string>
+    <string name="imkit_cancel_login">取消登录</string>
+    <string name="imkit_confirm_watch_logout">确认手表退出</string>
+    <string name="imkit_reject_watch_logout">拒绝手表退出</string>
+    <string name="imkit_password_dialog_title">%1$s 两步验证密码</string>
+    <string name="imkit_password_rejected_hint">上次密码校验失败，请重新输入。</string>
+    <string name="imkit_password_hint">请输入两步验证密码</string>
+    <string name="imkit_password_empty">密码不能为空</string>
+
+    <string name="imkit_event_log_title">状态变更事件（observeState replay=false）</string>
+    <string name="imkit_clear_log">清空日志</string>
+    <string name="imkit_event_log_empty">暂无状态变更</string>
+
+    <string name="imkit_user_id_label">当前 IMKit userId：%1$s</string>
+    <string name="imkit_user_id_null">null（已停止同步）</string>
+    <string name="imkit_sync_user_manager">同步 UserManager</string>
+    <string name="imkit_switch_mock_user">切换模拟用户</string>
+    <string name="imkit_clear_user_id">清空 userId(null)</string>
+    <string name="imkit_logout_clear_user">退出并清空 userId</string>
+
+    <string name="imkit_language_label">语言：%1$s</string>
+    <string name="imkit_language_system">跟随系统 (null)</string>
+    <string name="imkit_select_language">切换语言</string>
+    <string name="imkit_language_custom">自定义 BCP-47 标签…</string>
+    <string name="imkit_language_custom_hint">例如 zh-Hant-TW、ja-JP</string>
+
+    <string name="imkit_audio_processor_switch">启用示例 WKAudioProcessor</string>
+    <string name="imkit_audio_capture_none">最近音频回调：暂无</string>
+    <string name="imkit_audio_capture_summary">最近回调：%1$s | 采样数=%2$d | 峰值=%3$d | %4$s</string>
+
+    <string name="imkit_stt_label">语音识别器（Builder 配置）</string>
+    <string name="imkit_stt_zipformer">Zipformer（离线中英文）</string>
+    <string name="imkit_stt_system">SystemSpeechRecognizer（API 33+）</string>
+    <string name="imkit_stt_chained">链式（Zipformer → System）</string>
+    <string name="imkit_stt_custom">自定义示例 WKSpeechRecognizer</string>
+
+    <string name="imkit_suppress_notifications_switch">开启官方通知栏抑制 (suppressOfficialNotifications)</string>
+    <string name="imkit_authorization_ui_switch">启用内置弹窗 (authorizationUi，关闭可测自定义弹窗)</string>
+    <string name="imkit_telegram_api_id_hint">Telegram apiId（占位默认 0）</string>
+    <string name="imkit_telegram_api_hash_hint">Telegram apiHash（32 位十六进制）</string>
+    <string name="imkit_telegram_placeholder_hint">Demo 默认无真实 Telegram 凭据；如需跑通 Telegram，请自行填写申请的真实 apiId / apiHash，并将 applicationId 改为对应的真实包名。</string>
+    <string name="imkit_apply_rebuild">应用配置并重建 ChatManager</string>
+    <string name="imkit_rebuild_note">仅演示页重建用（演示 foregroundActivity）。正式 App 仅在 Application.onCreate() 构建一次，离开页面切勿调用 close()。</string>
+    <string name="imkit_rebuild_success">ChatManager 已重建</string>
+    <string name="imkit_device_info">设备：%1$s | 状态：%2$s</string>
+    <string name="imkit_telegram_note_placeholder">未注册：当前为占位凭据。如需测试 Telegram，请填写自己申请的 apiId / apiHash 并修改为真实应用包名。</string>
+    <string name="imkit_telegram_note_invalid">未注册：Telegram 凭据格式无效（apiId 须为正整数，apiHash 须为 32 位十六进制字符串）。</string>
+    <string name="imkit_invalid_api_id">Telegram apiId 必须为正整数</string>
+    <string name="imkit_invalid_api_hash">Telegram apiHash 必须为 32 位十六进制字符串</string>
+</resources>

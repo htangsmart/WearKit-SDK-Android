@@ -5,6 +5,7 @@ import android.app.Notification
 import android.service.notification.NotificationListenerService
 import android.service.notification.StatusBarNotification
 import android.util.Log
+import com.topstep.wearkit.apis.util.WKChatAppNotificationGate
 import com.topstep.wearkit.sample.MyApplication
 import timber.log.Timber
 
@@ -35,6 +36,7 @@ class MyNotificationListenerService : NotificationListenerService() {
         val notification = sbn?.notification ?: return
         val packageName = sbn.packageName
         if (packageName.isNullOrEmpty()) return
+        if (WKChatAppNotificationGate.shouldSuppress(packageName)) return
         if (packageName == "com.android.incallui") return
         var tickerText = ""
         var notificationTitle = ""
