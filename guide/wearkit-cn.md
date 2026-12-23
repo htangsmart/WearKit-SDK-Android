@@ -133,8 +133,8 @@ dependencies {
     implementation(files("libs/ext/sdk-realtek-dfu-v1.0.5.aar"))
     implementation("androidx.palette:palette-ktx:1.0.0")
     implementation("org.apache.commons:commons-compress:1.24.0")
-    implementation("com.topstep.opus:lib-opustool:1.0.8")
-    implementation("com.topstep.tool:lib-abpartool:1.0.1")
+    implementation("com.topstep.opus:lib-opustool:1.1.0")
+    implementation("com.topstep.tool:lib-abpartool:1.0.2")
     implementation("pl.droidsonroids.gif:android-gif-drawable:1.2.32")
     implementation(files("libs/ext/sdk-realtek-bbpro-v1.0.4.aar"))
     implementation(files("libs/ext/sdk-realtek-file-v1.0.4.aar"))
@@ -180,7 +180,7 @@ dependencies {
     implementation("com.belerweb:pinyin4j:2.5.0")
     implementation("org.apache.commons:commons-compress:1.24.0")
     implementation("pl.droidsonroids.gif:android-gif-drawable:1.2.32")
-    implementation("com.topstep.tool:lib-abpartool:1.0.1")
+    implementation("com.topstep.tool:lib-abpartool:1.0.2")
     ///////////// 可选 ///////////
     // 自定义视频表盘（可以是其他 FFmpegKit，但不要混用多个 FFmpeg native 库）：
     // implementation("com.antonkarpenko:ffmpeg-kit-min-gpl:2.1.0")
@@ -278,6 +278,8 @@ wearKit.connector.observeConnectorError().subscribe { err -> ... }
 | `getDisconnectedReason()` | 断开原因枚举 |
 | `observeDeviceCanBond()` | 观察可配对设备变化 |
 
+> 若同时集成了 IMKit（WhatsApp / Telegram / MAX），在执行解绑（`clear`）或恢复出厂（`deviceAbility.reset()`）拆链前，请先订阅 `chatManager.unbound(oldAddress)`（无需调用 `close()`，SDK 会自动轮换分区并处理离线补清），见 [IMKit 接入指南 · 第 4 章](imkit-cn.md#4-lifecycle-unbind)。
+
 ### 2.6 使用能力
 
 统一入口 `wearKit.xxxAbility`，每个能力通常带 `compat`（能力支持判断，先查再调）：
@@ -373,6 +375,7 @@ WearKit sample 的 `ACCESS_COARSE_LOCATION`、`ACCESS_FINE_LOCATION` 与上面�
 | 特殊 | `muslimAbility` | 穆斯林（祷告/回历/朝向） |
 | 特殊 | `worldClockAbility` | 世界时钟 |
 | 特殊 | `scheduleAbility` | 设备日程查询/设置 |
+| 特殊 | `chatAppAbility` | 手表即时通讯（WhatsApp / Telegram / MAX）与语音转文字，客户端接入见 [IMKit 接入指南](imkit-cn.md) |
 | 语音AI | `speechAiAbility` | 语音 AI 会话（对话/录音/翻译/问答/表盘） |
 | B2B | `b2b` | HSD（儿童手表场景）/ Titan（二维码）/ UGreen（弹幕与配置）定制 |
 
@@ -473,6 +476,7 @@ WearKit sample 的 `ACCESS_COARSE_LOCATION`、`ACCESS_FINE_LOCATION` 与上面�
 - `replayTelephonyHangup(endCall, sendSms)` 回执挂断/发短信结果
 - `getTelephonyConfig()` / `setTelephonyConfig(enabled)` / `observeTelephonyConfig()` 来电通知总开关
 - `compat.isSupportAppNotification(packageName)` 该包名是否被设备识别为独立类别
+- **IMKit 通知抑制联动**：当通过 `ChatManager.Builder.suppressOfficialNotifications(true)` 显式开启通知抑制且伴侣通道处于活跃投递状态时，`sendAppNotification` 会自动跳过 `WKChatAppNotificationGate` 命中的官方包名，避免手表重复提醒；默认关闭，开启方式与自研通知监听接入见 [IMKit 接入指南 · 第 6 章](imkit-cn.md#6-notification-gate)
 
 #### WKMediaAbility 媒体控制
 - `observeMediaMessage()` 设备上的媒体控制按键消息（播放/暂停/上下曲）

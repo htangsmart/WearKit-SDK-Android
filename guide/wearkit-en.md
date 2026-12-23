@@ -133,8 +133,8 @@ dependencies {
     implementation(files("libs/ext/sdk-realtek-dfu-v1.0.5.aar"))
     implementation("androidx.palette:palette-ktx:1.0.0")
     implementation("org.apache.commons:commons-compress:1.24.0")
-    implementation("com.topstep.opus:lib-opustool:1.0.8")
-    implementation("com.topstep.tool:lib-abpartool:1.0.1")
+    implementation("com.topstep.opus:lib-opustool:1.1.0")
+    implementation("com.topstep.tool:lib-abpartool:1.0.2")
     implementation("pl.droidsonroids.gif:android-gif-drawable:1.2.32")
     implementation(files("libs/ext/sdk-realtek-bbpro-v1.0.4.aar"))
     implementation(files("libs/ext/sdk-realtek-file-v1.0.4.aar"))
@@ -180,7 +180,7 @@ dependencies {
     implementation("com.belerweb:pinyin4j:2.5.0")
     implementation("org.apache.commons:commons-compress:1.24.0")
     implementation("pl.droidsonroids.gif:android-gif-drawable:1.2.32")
-    implementation("com.topstep.tool:lib-abpartool:1.0.1")
+    implementation("com.topstep.tool:lib-abpartool:1.0.2")
     ///////////// Optional ///////////
     // Custom video dial (other FFmpegKit builds OK — do not mix multiple FFmpeg native libs):
     // implementation("com.antonkarpenko:ffmpeg-kit-min-gpl:2.1.0")
@@ -278,6 +278,8 @@ Other connector methods:
 | `getDisconnectedReason()` | Disconnect reason enum |
 | `observeDeviceCanBond()` | Observe bondable-device changes |
 
+> If you also integrate IMKit (WhatsApp / Telegram / MAX), subscribe to `chatManager.unbound(oldAddress)` before tearing down the link with `clear()` or `deviceAbility.reset()` (do not call `close()`; the SDK rotates partitions and handles offline cleanup automatically) — see [IMKit guide · chapter 4](imkit-en.md#4-lifecycle-unbind).
+
 ### 2.6 Use abilities
 
 Unified entry points are `wearKit.xxxAbility`. Each ability usually has `compat` (capability checks—check before calling):
@@ -373,6 +375,7 @@ The WearKit sample’s `ACCESS_COARSE_LOCATION` / `ACCESS_FINE_LOCATION` setup d
 | Special | `muslimAbility` | Muslim (prayer / Hijri / Qibla) |
 | Special | `worldClockAbility` | World clock |
 | Special | `scheduleAbility` | Device schedule query / set |
+| Special | `chatAppAbility` | Watch instant messaging (WhatsApp / Telegram / MAX) & speech-to-text; client integration in [IMKit guide](imkit-en.md) |
 | Speech AI | `speechAiAbility` | Speech AI sessions (chat / record / translate / ask / dial) |
 | B2B | `b2b` | HSD (kids-watch scenarios) / Titan (QR) / UGreen (danmu & config) customizations |
 
@@ -473,6 +476,7 @@ Data sync: historical data (steps / heart rate / sleep / sport, etc.) goes throu
 - `replayTelephonyHangup(endCall, sendSms)` ack hangup / SMS result
 - `getTelephonyConfig()` / `setTelephonyConfig(enabled)` / `observeTelephonyConfig()` master switch for call notifications
 - `compat.isSupportAppNotification(packageName)` whether the package is recognized as its own category on the device
+- **IMKit notification suppression**: when notification suppression is explicitly enabled via `ChatManager.Builder.suppressOfficialNotifications(true)` and the companion channel is actively delivering messages, `sendAppNotification` automatically skips official packages matched by `WKChatAppNotificationGate` to avoid duplicate alerts (disabled by default); see [IMKit Guide · Chapter 6](imkit-en.md#6-notification-gate) for opt-in and custom notification listeners
 - Device notification switches (FitCloud, optional): on `WKFitCloudKit.Builder`, call `setUseDeviceNotificationConfig(true)` (default false keeps the old “enable all after connect” behavior). When enabled:
   - Use only if `compat.isSupportDeviceNotificationConfig()` is true
   - `requestDeviceNotificationConfig()` reads from the device; `setDeviceNotificationConfig(config, updateTelephony = true)` does read-modify-write-reread and returns the device-confirmed value (pass `updateTelephony=false` when toggling a single App bit to keep the telephony bit); `getDeviceNotificationConfig()` is the in-memory value confirmed for the current connection (null if unknown)
